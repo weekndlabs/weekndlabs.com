@@ -1,84 +1,72 @@
 # weekndlabs.com
 
 The site behind [weekndlabs.com](https://weekndlabs.com). Open-source
-infrastructure for agents: a gateway for the credentials they hold, a context
-layer for what they read twice, and routing for the models they call.
+infrastructure for agents: Contexere for context and secrets, Selat for the
+credentials they hold, and Heimsense for the models they call.
 
 Everything the lab ships is listed on the site itself and in
 [github.com/weekndlabs](https://github.com/weekndlabs). This README does not
 repeat the catalog, because a copy of it here goes stale the moment the shelf
-grows. That is the same failure `lib/hero-count.test.js` was written for.
+grows. The one copy is `lib/products.js`.
 
 [Read the commitment to open source](https://weekndlabs.com/philosophy)
 
 ## The stack
 
-- **Framework**: Next.js 14, App Router.
-- **Design**: [`@weekndlabs/design`](https://design.weekndlabs.com) owns every
-  colour, radius, spacing step and type token. `app/globals.css` declares none of
-  its own on purpose: a value defined here is one the package's contrast gate
-  cannot measure, which is how something that fails WCAG AA ships with the tests
-  green. See #16.
-- **Hero**: a [three.js](https://threejs.org) scene in
-  `components/HeroGraph.tsx`. Agents on the left, one gateway in the middle,
-  tools on the right, and particles carrying requests through it. Loaded through
-  `next/dynamic` with `ssr: false`, so it stays out of the first load. It draws a
-  single static frame under `prefers-reduced-motion`, stops when the tab is
-  hidden or the canvas scrolls out of view, and comes to rest on its own after
-  a few seconds until the pointer or a scroll wakes it.
-- **Live data**: stars, releases and contributors come from the GitHub API on an
-  hourly revalidation. When a lookup fails the page drops the affected count
-  rather than substituting a stale or partial number, and writes a `[github]` line to the
-  log so the drop is visible.
+- **Framework**: [Astro](https://astro.build) 5, static output. Every page is
+  plain HTML; the only client JS is the motion layer of the design kit below.
+- **Design**: the pages are built with
+  [taste-skill](https://github.com/Leonxlnx/taste-skill) (MIT). Its kit files
+  live unchanged in `public/assets/`, the palette and type tokens sit in
+  `src/layouts/Base.astro`, and `public/assets/pages.css` holds the few rules
+  the inner pages add. `.taste-skill/waivers.json` lists the gate findings
+  judged false on the home page, each with its reason.
+- **Pages**: `src/pages/`. One layout, `src/layouts/Base.astro`, carries the
+  head, nav, footer and the JSON-LD graph for every page.
+- **Facts**: `lib/site.js` (company, contact, the JSON-LD graph and `llms.txt`)
+  and `lib/products.js` (the catalog). Pages import them rather than repeat
+  them.
+- **Static files**: `public/` holds the icons, the manifest, `robots.txt`,
+  `sitemap.xml` and `opengraph-image`, a 1200x630 PNG with no extension because
+  that is the path the site has always served it at. `scripts/og.html` is its
+  source and says how to render it again.
 
 ## Local development
 
+Node 22.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Then open [http://localhost:3000](http://localhost:3000).
-
-## Configuration
-
-One optional environment variable.
-
-| variable | effect |
-| --- | --- |
-| `GITHUB_TOKEN` | Raises the GitHub API budget from 60 requests an hour per IP to 5000. |
-
-The homepage makes nine calls per hourly revalidation. Without a token those nine
-come out of an anonymous budget shared with everything else leaving the same IP,
-and on a shared serverless pool that can run out. A read-only token with no
-scopes is enough. See #4.
+Then open [http://localhost:4321](http://localhost:4321).
 
 ## Checks
 
 ```bash
-npm run lint
-npm test
 npm run build
+npm test
 ```
 
-All three run on every pull request and on pushes to `main`
-(`.github/workflows/ci.yml`). Several of the tests exist because the thing they
-guard already shipped once: `lib/stars.test.js` for a hardcoded star count,
-`lib/hero-count.test.js` for a tool count that went stale twice, and
-`lib/readme.test.js` for this file.
+`npm test` runs the unit tests in `lib/` and then `scripts/check-out.mjs`
+against the built `out/`: every path the site serves exists under the name the
+server expects, nothing references `/_astro`, no redaction marker made it into
+a page, and the sitemap lists the five pages. Both run on every pull request
+and on pushes to `main` (`.github/workflows/ci.yml`).
 
 ## Deployment
 
-The site ships as the static export in `out/`, served from our own server
-behind Cloudflare. That server also redirects `www`, proxies `/design` and
-`/_astro` to the design docs, and serves pages without the `.html` suffix.
+The build writes a static site to `out/`, with `build.format: 'file'` so
+`/about` is `out/about.html`. It is served from our own server behind
+Cloudflare. That server redirects `www`, serves pages without the `.html`
+suffix, and proxies `/design` and `/_astro` to the design docs. Because
+`/_astro` belongs to that proxy, Astro's own assets are built into `/_wl/`
+instead (`build.assets` in `astro.config.mjs`), and the site has no `design`
+page of its own.
 
 Merging to `main` does not deploy. The owner deploys from the infra repo, which
-builds `origin/main` and swaps the new `out/` in, keeping the previous one for
-rollback. There is no Worker any more, so do not run `wrangler deploy`: the
-Worker still exists for rollback, and redeploying it with routes would take the
-traffic back.
-
-## Licensing
-
-The tools and this site are open source under the [MIT License](LICENSE).
+builds `origin/main` with `npm ci && npm run build`, checks `out/index.html`,
+and swaps the new `out/` in, keeping the previous one for rollback. There is no
+Worker any more, so do not run `wrangler deploy`: the Worker still exists for
+rollback, and redeploying it with routes would take the traffic back.
