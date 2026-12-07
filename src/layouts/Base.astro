@@ -62,6 +62,11 @@ const year = 2026;
 }
 /* Link hover text takes the darker logo blue: the button blue is 4.09:1 on the page, under AA for text. */
 .menu-col a:hover, .footer ul a:hover, .footer__nav a:hover { color: var(--p-accent); }
+/* The logo's gradient, cut to its darker half so white text stays AA everywhere (4.67:1 at the light end).
+   !important on the image only: the kit's hover rules set the background shorthand. */
+.btn--primary { background-image: linear-gradient(135deg, #006cf8 0%, #0036ec 100%) !important; transition: filter .2s ease; }
+.btn--primary:hover { filter: brightness(1.08); }
+.btn--primary:active { filter: brightness(.94); }
 /* 320: the page's own button is the action; the nav button would push the menu toggle off screen */
 @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } }
 </style>
