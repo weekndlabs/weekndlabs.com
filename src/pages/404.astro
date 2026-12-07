@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="404: This page could not be found." description="This page could not be found." path="/404">
+<link slot="head" rel="stylesheet" href="/assets/pages.css">
+<meta slot="head" name="robots" content="noindex">
+
+<section class="hero hero--statement page-hero" data-enter aria-labelledby="nf-h">
+  <div class="wrap"><div class="hero-text hero__in">
+    <h1 id="nf-h">404: This page could not be found.</h1>
+    <div class="body"><a class="btn btn--primary" href="/">Back to the home page</a></div>
+  </div></div>
+</section>
+</Base>

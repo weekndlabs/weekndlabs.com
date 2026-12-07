@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../../lib/site.js';
+---
+<Base title="Terms of Service | WeekndLabs" description="Rules for using our services and open-source infrastructure." path="/terms-of-service">
+<link slot="head" rel="stylesheet" href="/assets/pages.css">
+
+<section class="hero hero--statement page-hero" data-enter aria-labelledby="terms-h">
+  <div class="wrap"><div class="hero-text hero__in">
+    <h1 id="terms-h">Terms of Service</h1>
+    <p class="hero__lead">The rules of engagement.</p>
+    <div class="body">
+      <p><strong>Last Updated</strong>: October 2026</p>
+      <p>By accessing or using the services, websites, and applications ("products") provided by WeekndLabs, which is operated by {SITE.legalName}, you agree to be bound by these Terms of Service. If you do not agree with them, please do not use our managed services.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="section g2" id="terms" style="--hm: 2" aria-labelledby="licensing-h">
+  <div class="wrap">
+    <div class="group clauses">
+      <div class="clause">
+        <h2 id="licensing-h">Open Source Licensing</h2>
+        <div class="body">
+          <p>Our core products (like Contexere, AI PR Describer, and ForgePod) are open-source and governed by their respective licenses (usually MIT or Apache 2.0). These Terms primarily apply to our hosted domains, APIs, and managed cloud infrastructure. For the open-source code itself, the repository's license file takes precedence.</p>
+        </div>
+      </div>
+      <div class="clause">
+        <h3>Acceptable Use</h3>
+        <div class="body">
+          <p>You agree not to use our hosted APIs or infrastructure to:</p>
+          <ul>
+            <li>Violate any applicable local, regional, or international laws.</li>
+            <li>Deploy malicious workloads (malware, unconsented cryptomining, DDoS nodes).</li>
+            <li>Attempt to overwhelm, breach, or exploit the WeekndLabs infrastructure.</li>
+            <li>Impersonate WeekndLabs or our maintainers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="group clauses">
+      <div class="clause">
+        <h3>Limitation of Liability</h3>
+        <div class="body">
+          <p>We build tools for developers, but developers know that software is hard. We do our absolute best to ensure our managed services are highly available and secure. However, our services are provided on an "as-is" and "as-available" basis without warranties of any kind.</p>
+          <p>In no event shall WeekndLabs or its contributors be liable for any direct, indirect, incidental, special, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) arising in any way out of the use of our software or services.</p>
+        </div>
+      </div>
+      <div class="clause">
+        <h3>Account Termination</h3>
+        <div class="body">
+          <p>We reserve the right to suspend or terminate your access to our hosted services immediately, without prior notice, if you violate these Terms (especially the Acceptable Use clause).</p>
+        </div>
+      </div>
+      <div class="clause">
+        <h3>Contact Us</h3>
+        <div class="body">
+          <p>For legal inquiries, abuse reporting, or clarification on these terms, contact:</p>
+          <p><strong>Email</strong>: <a class="link" href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</Base>

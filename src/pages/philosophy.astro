@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Philosophy | WeekndLabs" description="Engineering for builders. Our commitment to radical transparency and high-performance agentic AI infrastructure." path="/philosophy">
+<link slot="head" rel="stylesheet" href="/assets/pages.css">
+
+<section class="hero hero--statement page-hero" data-enter aria-labelledby="philosophy-h">
+  <div class="wrap"><div class="hero-text hero__in">
+    <h1 id="philosophy-h">Philosophy</h1>
+    <p class="hero__lead">Engineering for builders.</p>
+    <div class="body">
+      <p>Agents are becoming the way a lot of software gets written, and the tooling underneath them is still thin. We build that layer out of Southeast Asia with <strong>radical transparency</strong>: the benchmarks on this site are numbers you can reproduce from the repo, not numbers we liked the sound of.</p>
+      <p>Developer tools should be transparent, portable, and owned by the people who use them. That means you can read the code, fork it, and run it in production without asking us first.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="section" id="commitments" style="--hm: 2" aria-labelledby="commitments-h">
+  <div class="wrap">
+    <h2 id="commitments-h">The Commitments</h2>
+    <div class="grid grid--top commit">
+      <div class="span-4"><h3>Transparent &amp; Portable</h3><p>You own your infrastructure. There is no black box and no hidden enterprise edition holding back the parts that matter. Everything we run ourselves is the same code you download.</p></div>
+      <div class="span-4"><h3>Builder-First Empathy</h3><p>We build tools we actually want to use. We prioritize CLI ergonomics, low-latency, predictability, and local-first workflows over marketing metrics.</p></div>
+      <div class="span-4"><h3>Permissive Licensing</h3><p>We strictly release under the MIT or Apache 2.0 license. Fork it, learn from it, run it in production. You own your infrastructure without strings attached.</p></div>
+    </div>
+    <div class="grid grid--top sustain">
+      <div class="span-5"><h3 id="sustain-h">How We Sustain This</h3></div>
+      <div class="body span-6 start-7">
+        <p>Building high-performance software requires time, electricity, and coffee. We sustain our operations through two transparent channels, and the roadmap stays ours to set whoever funds the work:</p>
+        <ul class="rows">
+          <li><span class="rows__name">Managed Cloud Services</span><p>Selat runs as a hosted gateway for teams who would rather not operate one, priced on tool calls rather than seats. The self-hosted build stays complete either way, Apache 2.0, no account.</p><span class="rows__value">01</span></li>
+          <li><span class="rows__name">Community Sponsorships</span><p>Support directly from the engineers who rely on our tools via GitHub Sponsors or direct contributions.</p><span class="rows__value">02</span></li>
+        </ul>
+        <a class="btn btn--primary" href="https://github.com/weekndlabs">Sponsor on GitHub<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+</Base>

@@ -1,0 +1,37 @@
+/* The inner pages (about, philosophy, the legal pages, 404): a statement hero, then sections
+   of a heading on the left and its text from the split line. Tokens only, from system.css. */
+.page-hero .hero__in { justify-content: center; }
+.page-hero .body { margin-top: var(--s-6); }
+.body { display: grid; gap: var(--s-4); max-width: 64ch; align-content: start; }
+.body p { color: var(--ink); overflow-wrap: anywhere; }
+.body ul:not(.rows) { display: grid; gap: var(--s-2); margin: 0; padding-left: 0; list-style: none; }
+.body strong { font-weight: 500; }
+.body .btn { justify-self: start; margin-top: var(--s-4); }
+/* the legal clauses: each heading beside its text, one rule between them */
+.clauses { display: grid; }
+.clauses > .clause { padding-block: var(--s-5); border-bottom: 1px solid var(--line); }
+.clauses > .clause:first-child { padding-top: 0; }
+.clauses h3 { font-size: var(--t-lead); line-height: 1.4; font-weight: 500; letter-spacing: 0; }
+@media (min-width: 1024px) {
+  .clauses > .clause { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .clauses > .clause > :is(h2, h3) { grid-column: 1 / span 4; }
+  .clauses > .clause > .body { grid-column: 6 / span 7; max-width: none; }
+}
+@media (max-width: 1023px) { .clauses > .clause > .body { margin-top: var(--s-3); } }
+/* rows with a mark beside each name (about), as on the home page's lab */
+.lab-rows .rows__name { display: inline-flex; align-items: center; gap: 12px; }
+.lab-rows .rows__name img { width: 24px; height: 24px; }
+.lab-rows li { transition: background-color .2s; }
+.lab-rows li:hover { background: var(--p-surface); }
+.company { margin-top: var(--s-8); }
+/* long values (a company name, a link) wrap instead of pushing the page sideways */
+.rows--spec .rows__value { white-space: normal; overflow-wrap: anywhere; }
+/* philosophy: the three commitments side by side, then how the lab is paid for */
+.commit { margin-top: var(--head-gap); align-items: stretch; }
+.commit h3, .sustain h3 { font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; }
+.commit p { margin-top: var(--s-2); }
+.sustain { margin-top: var(--s-8); }
+/* philosophy on a tablet: three narrow commitments and the two channels only just fit one screen */
+@media (min-width: 640px) and (max-width: 1279px) { #commitments .sustain { margin-top: var(--s-6); } #commitments .body .btn { margin-top: 0; } }
+/* terms on a phone: the two groups are each taller than a screen, so the section is one column that grows */
+@media (max-width: 639px) { #terms > .wrap { display: block; } #terms .group + .group { margin-top: var(--s-4); } #terms .clauses > .clause { padding-block: var(--s-4); } }

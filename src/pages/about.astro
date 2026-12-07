@@ -1,0 +1,57 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../../lib/site.js';
+import { PRODUCTS } from '../../lib/products.js';
+
+const description = `WeekndLabs is operated by ${SITE.legalName}, founded by ${SITE.founder.name} in ${SITE.country}. Who builds it, where each product meets Claude, and how to reach us.`;
+
+// One sentence per product on how it meets Claude, keyed by the catalog name so
+// a renamed or removed product fails the build rather than leaving a stale row.
+const WITH_CLAUDE = [
+  ['Contexere', 'claude-code', 'Runs as hooks inside Claude Code. It shortens command and file output before the model reads it, and hands back a handle for what it cut.'],
+  ['Selat', 'ui-key', 'An MCP gateway. Claude Desktop, Claude Code and any other MCP client call the same tools through one OAuth grant.'],
+  ['Fifin', 'claude', 'A personal finance assistant for Indonesia, built on the Claude API.'],
+].map(([name, icon, how]) => {
+  const product = PRODUCTS.find((p) => p.name === name);
+  if (!product) throw new Error(`${name} is not in the catalog`);
+  return { name, icon, how, href: product.href };
+});
+---
+<Base title="About | WeekndLabs" description={description} path="/about">
+<link slot="head" rel="stylesheet" href="/assets/pages.css">
+
+<section class="hero hero--statement page-hero" data-enter aria-labelledby="about-h">
+  <div class="wrap"><div class="hero-text hero__in">
+    <h1 id="about-h">About</h1>
+    <p class="hero__lead">WeekndLabs builds open-source infrastructure for AI agents, and the products that run on it. It is operated by {SITE.legalName}, a company in {SITE.country} founded by {SITE.founder.name}.</p>
+    <div class="body">
+      <p>Partnerships, integrations and anything else go to {SITE.email}. Security reports go to {SITE.security}.</p>
+      <a class="btn btn--primary" href={`mailto:${SITE.email}`}>Email us</a>
+    </div>
+  </div></div>
+</section>
+
+<section class="section" id="claude" style="--hm: 2" aria-labelledby="claude-h">
+  <div class="wrap">
+    <div class="grid grid--top">
+      <div class="span-5"><h2 id="claude-h">Where Claude comes in</h2></div>
+      <ul class="rows lab-rows span-6 start-7">
+        {WITH_CLAUDE.map((p) => (
+          <li><span class="rows__name"><img data-icon={p.icon.replace('ui-', 'ui:')} src={`/assets/icons/${p.icon}.svg`} alt="" width="24" height="24" loading="lazy"><a class="link" href={p.href}>{p.name}</a></span><p>{p.how}</p></li>
+        ))}
+      </ul>
+    </div>
+    <div class="grid grid--top company">
+      <div class="span-5"><h3 id="company-h">The company</h3></div>
+      <ul class="rows rows--spec span-6 start-7">
+        <li><span class="rows__name">Operated by</span><span class="rows__value">{SITE.legalName}</span></li>
+        <li><span class="rows__name">Founder</span><span class="rows__value"><a class="link" href={SITE.founder.url}>{SITE.founder.name}</a></span></li>
+        <li><span class="rows__name">Based in</span><span class="rows__value">{SITE.country}</span></li>
+        <li><span class="rows__name">Source</span><span class="rows__value"><a class="link" href={SITE.github}>github.com/weekndlabs</a></span></li>
+        <li><span class="rows__name">Licences</span><span class="rows__value">MIT and Apache 2.0. <a class="link" href="/philosophy">Read the commitment</a>.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</Base>

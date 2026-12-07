@@ -1,0 +1,12 @@
+Scanned 2 session files: Claude Code 1, Codex 1, Gemini not found
+
+4 secrets reached the provider
+  aws  fp 0b241efe  tool output (Bash: cat .env)  1 session, 2026-12-02
+      Deactivate the key in IAM, create a new one, check CloudTrail for its access key id.
+  github  fp a4971802  tool output (Bash: cat .env)  1 session, 2026-12-02
+      Revoke it under GitHub Settings > Developer settings > Tokens, check the security log.
+  github  fp b7611357  tool output (unknown)  1 session, 2026-12-05
+      Revoke it under GitHub Settings > Developer settings > Tokens, check the security log.
+  openai  fp c77a134f  you pasted it  1 session, 2026-12-04
+      Rotate it in the OpenAI dashboard under API keys, check usage for the key.
+Exit 1: act on the findings above.
