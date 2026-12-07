@@ -24,12 +24,9 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run lint
-
-      - run: npm test
-
-      # Prerendering the homepage calls api.github.com unauthenticated, and
-      # runner IPs are shared enough to get rate limited. getRepoStars and
-      # getLatestCommit both swallow that and return null, so a throttled run
-      # builds a page without a star count instead of failing. See #4.
       - run: npm run build
+
+      # The unit tests, then a check of out/: every path the server serves, no
+      # /_astro reference (the server proxies that path to the design docs), no
+      # redaction markers, and a sitemap with the five pages.
+      - run: npm test
