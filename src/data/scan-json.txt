@@ -1,0 +1,89 @@
+{
+  "since": null,
+  "coverage": [
+    {
+      "agent": "Claude Code",
+      "status": "scanned",
+      "sessions": 1
+    },
+    {
+      "agent": "Codex",
+      "status": "scanned",
+      "sessions": 1
+    },
+    {
+      "agent": "Gemini",
+      "status": "not_found",
+      "sessions": 0
+    }
+  ],
+  "findings": [
+    {
+      "kind": "aws",
+      "tier": "certain",
+      "fp": "0b241efe",
+      "routes": [
+        "tool output (Bash: cat .env)"
+      ],
+      "sessions": 1,
+      "count": 1,
+      "first": "2026-12-02",
+      "last": "2026-12-02",
+      "ignored": false,
+      "blocked_only": false,
+      "known_source": null,
+      "fix": "Deactivate the key in IAM, create a new one, check CloudTrail for its access key id."
+    },
+    {
+      "kind": "github",
+      "tier": "certain",
+      "fp": "a4971802",
+      "routes": [
+        "tool output (Bash: cat .env)"
+      ],
+      "sessions": 1,
+      "count": 1,
+      "first": "2026-12-02",
+      "last": "2026-12-02",
+      "ignored": false,
+      "blocked_only": false,
+      "known_source": null,
+      "fix": "Revoke it under GitHub Settings > Developer settings > Tokens, check the security log."
+    },
+    {
+      "kind": "github",
+      "tier": "certain",
+      "fp": "b7611357",
+      "routes": [
+        "tool output (unknown)"
+      ],
+      "sessions": 1,
+      "count": 1,
+      "first": "2026-12-05",
+      "last": "2026-12-05",
+      "ignored": false,
+      "blocked_only": false,
+      "known_source": null,
+      "fix": "Revoke it under GitHub Settings > Developer settings > Tokens, check the security log."
+    },
+    {
+      "kind": "openai",
+      "tier": "certain",
+      "fp": "c77a134f",
+      "routes": [
+        "you pasted it"
+      ],
+      "sessions": 1,
+      "count": 1,
+      "first": "2026-12-04",
+      "last": "2026-12-04",
+      "ignored": false,
+      "blocked_only": false,
+      "known_source": null,
+      "fix": "Rotate it in the OpenAI dashboard under API keys, check usage for the key."
+    }
+  ],
+  "unreadable_lines": 0,
+  "exit_code": 1,
+  "report": null
+}

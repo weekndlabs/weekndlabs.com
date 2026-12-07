@@ -1,0 +1,5 @@
+[
+  {"check": "scroll-reveal", "target": "article.card.card--row:nth-of-type(2) > div.panel > div.dg", "reason": "the kit's diagram.js draws its lines once on screen even with pulse none; a kit file, not page script"},
+  {"check": "section-gaps", "target": "section#lab / section#questions", "reason": "at 390 the lab holds five rows and its picture, so its two screens are fuller than the sparser two-screen sections; padding the others would add filler"},
+  {"check": "section-gaps", "target": "section#questions / footer#contact", "reason": "at 390 the five answers run past one screen, so the section takes two and the rest of the second sits under the last answer; padding or filler questions would only hide that"}
+]

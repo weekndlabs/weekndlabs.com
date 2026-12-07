@@ -1,0 +1,25 @@
+<!doctype html>
+<!-- The source of public/opengraph-image (1200x630 PNG). Rebuild with headless Chrome from the repo root:
+     chrome --headless --screenshot=og.png --window-size=1200,630 --hide-scrollbars --allow-file-access-from-files scripts/og.html
+     then mv og.png public/opengraph-image (Chrome wants the extension, the server wants none). npm test checks the size. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body { box-sizing: border-box; padding: 80px; display: flex; flex-direction: column; justify-content: space-between;
+    background: #eef0f3; color: #0b0c0e; font-family: "Host Grotesk", system-ui, sans-serif; }
+  .mark { display: flex; align-items: center; gap: 20px; font-size: 40px; font-weight: 500; letter-spacing: -0.02em; }
+  .mark img { width: 99px; height: 60px; }
+  h1 { margin: 0; font-size: 92px; line-height: 1.02; font-weight: 500; letter-spacing: -0.04em; max-width: 15ch; }
+  .foot { display: flex; justify-content: space-between; align-items: end; font: 400 22px/1.4 "JetBrains Mono", monospace; color: #5d6470; }
+  .foot b { font-weight: 500; color: #1f2de6; }
+</style>
+</head>
+<body>
+  <div class="mark"><img src="../public/logo.svg" alt="">WeekndLabs</div>
+  <h1>Open-source tools for AI agents</h1>
+  <div class="foot"><span>Contexere, Selat, Heimsense</span><b>weekndlabs.com</b></div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://weekndlabs.com/sitemap.xml
+Sitemap: https://weekndlabs.com/design/sitemap.xml

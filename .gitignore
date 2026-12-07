@@ -9,8 +9,8 @@
 # testing
 /coverage
 
-# next.js
-/.next/
+# astro
+/.astro/
 /out/
 
 # production
@@ -28,9 +28,6 @@ yarn-error.log*
 # local env files
 .env*.local
 
-# wrangler
-.wrangler
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# taste-skill check output (waivers.json is kept)
+.taste-skill/*
+!.taste-skill/waivers.json
