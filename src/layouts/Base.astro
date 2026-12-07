@@ -49,7 +49,8 @@ const year = 2026;
 <style is:inline>
 :root {
   --p-bg: #eef0f3; --p-surface: #e2e5ea; --p-ink: #0b0c0e; --p-muted: #5d6470;
-  --p-accent: #1f2de6; --p-accent-ink: #ffffff; --p-action: #1f2de6; --p-action-ink: #ffffff;
+  /* Both blues come from logo.svg: #006CF8 carries white text at 4.67:1, #0036EC holds AA as text on the page. */
+  --p-accent: #0036ec; --p-accent-ink: #ffffff; --p-action: #006cf8; --p-action-ink: #ffffff;
   --p-inv-bg: #0b0c0e; --p-inv-surface: #17181a; --p-inv-ink: #eef0f3; --p-inv-muted: #8e8f92;
   --p-inv-accent: #eef0f3; --p-inv-accent-ink: #0b0c0e; --p-inv-action: #eef0f3; --p-inv-action-ink: #0b0c0e;
   --font-display: "Host Grotesk", system-ui, sans-serif;
@@ -59,6 +60,8 @@ const year = 2026;
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.04em;
 }
+/* Link hover text takes the darker logo blue: the button blue is 4.09:1 on the page, under AA for text. */
+.menu-col a:hover, .footer ul a:hover, .footer__nav a:hover { color: var(--p-accent); }
 /* 320: the page's own button is the action; the nav button would push the menu toggle off screen */
 @media (max-width: 359px) { .nav:not(.is-open) .nav__actions { display: none; } }
 </style>
