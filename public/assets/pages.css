@@ -31,7 +31,7 @@
 .commit h3, .sustain h3 { font: 500 var(--t-lead)/1.4 var(--font-text); letter-spacing: 0; }
 .commit p { margin-top: var(--s-2); }
 .sustain { margin-top: var(--s-8); }
-/* philosophy on a tablet: three narrow commitments and the two channels run past one screen, so two */
-@media (min-width: 640px) and (max-width: 1279px) { #commitments { --h: 2; } }
+/* philosophy on a tablet: three narrow commitments and the two channels only just fit one screen */
+@media (min-width: 640px) and (max-width: 1279px) { #commitments .sustain { margin-top: var(--s-6); } #commitments .body .btn { margin-top: 0; } }
 /* terms on a phone: the two groups are each taller than a screen, so the section is one column that grows */
-@media (max-width: 639px) { #terms > .wrap { display: block; } #terms .group + .group { margin-top: var(--s-5); } }
+@media (max-width: 639px) { #terms > .wrap { display: block; } #terms .group + .group { margin-top: var(--s-4); } #terms .clauses > .clause { padding-block: var(--s-4); } }
