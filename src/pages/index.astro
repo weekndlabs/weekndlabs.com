@@ -10,7 +10,7 @@ import { highlightJsonLine, highlightYamlLine, parseScanSummary } from '../data/
 const url = `${SITE.url}/`;
 const og = `${SITE.url}/opengraph-image`;
 const sponsor = 'https://github.com/sponsors/fajarhide';
-const selatHosted = 'https://selat.weekndlabs.com/app';
+const selatHosted = 'https://selat.dev/app';
 const contexereDocs = 'https://omni.weekndlabs.com';
 const mail = `mailto:${SITE.email}`;
 const secMail = `mailto:${SITE.security}`;
@@ -92,10 +92,24 @@ const faqs = [
   },
   {
     q: 'Who builds WeekndLabs, and how do I report a security issue?',
+    a: `${SITE.founder.name} started ${SITE.name} in ${SITE.country} under ${SITE.legalName}. For vulnerabilities, email ${SITE.security} directly rather than opening a public GitHub issue.`,
     isSecurity: true,
     open: false,
   },
 ];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -114,10 +128,12 @@ const faqs = [
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="WeekndLabs: Stop AI agents from leaking keys and burning context">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content={SITE.title}>
   <meta name="twitter:description" content={SITE.description}>
   <meta name="twitter:image" content={og}>
+  <meta name="twitter:image:alt" content="WeekndLabs: Stop AI agents from leaking keys and burning context">
   <link rel="icon" href="/favicon.ico" sizes="16x16">
   <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180">
@@ -126,6 +142,7 @@ const faqs = [
   <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(siteGraph())}></script>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)}></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -334,6 +351,44 @@ const faqs = [
               <a class="btn btn--secondary-light btn--sm" href={heimsense.href} target="_blank" rel="noopener noreferrer">View Heimsense</a>
             </div>
           </article>
+        </div>
+
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <caption class="sr-only">Comparison of Contexere, Selat, and Heimsense</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Layer</th>
+                <th scope="col">Runtime</th>
+                <th scope="col">License / Pricing</th>
+                <th scope="col">Primary job</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{contexere.name} <span class="tbl-ver">{contexere.version}</span></th>
+                <td>Context &amp; secrets</td>
+                <td>Rust CLI (local)</td>
+                <td>Apache 2.0 (free)</td>
+                <td>Redacts keys in rewritten output, folds read files, scans logs by fingerprint</td>
+              </tr>
+              <tr>
+                <th scope="row">{selat.name} <span class="tbl-ver">{selat.version}</span></th>
+                <td>Credentials</td>
+                <td>MCP &amp; REST server</td>
+                <td>Open source; hosted priced on tool calls</td>
+                <td>Shares one GitHub, Google, or Discord OAuth grant across agents</td>
+              </tr>
+              <tr>
+                <th scope="row">{heimsense.name} <span class="tbl-ver">{heimsense.version}</span></th>
+                <td>Model routing</td>
+                <td>Go proxy (local)</td>
+                <td>Open source (free)</td>
+                <td>Points Claude Code at any OpenAI-compatible model backend</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -608,7 +663,7 @@ const faqs = [
       <div class="wrap faq-grid">
         <div class="faq-side">
           <p class="eyebrow">05 / Questions</p>
-          <h2 id="questions-h">Straight answers before you install.</h2>
+          <h2 id="questions-h">Questions about licensing, agents, and security.</h2>
           <p>Everything here is open source and built to be read. Need help integrating agent tooling for your engineering team, or want to sponsor ongoing releases?</p>
           <div class="faq-actions">
             <a class="btn btn--dark-solid" href={mail}>Email {SITE.email}</a>
