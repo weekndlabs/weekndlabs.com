@@ -39,8 +39,8 @@ for (const file of walk(OUT).filter((f) => /\.(html|txt|xml|js|css|json|webmanif
 }
 
 const sitemap = existsSync(join(OUT, 'sitemap.xml')) ? readFileSync(join(OUT, 'sitemap.xml'), 'utf8') : '';
-for (const page of ['', '/about', '/philosophy', '/privacy-policy', '/terms-of-service']) {
-  if (!sitemap.includes(`<loc>https://weekndlabs.com${page}</loc>`)) fail.push(`sitemap.xml does not list ${page || '/'}`);
+for (const page of ['/', '/about', '/philosophy', '/privacy-policy', '/terms-of-service']) {
+  if (!sitemap.includes(`<loc>https://weekndlabs.com${page}</loc>`)) fail.push(`sitemap.xml does not list ${page}`);
 }
 
 if (fail.length) {

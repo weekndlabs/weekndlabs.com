@@ -5,21 +5,85 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400..500&display=block" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: "Host Grotesk";
+    src: url("../public/fonts/host-grotesk-latin.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: block;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("../public/fonts/jetbrains-mono-latin.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: block;
+  }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
-  body { box-sizing: border-box; padding: 80px; display: flex; flex-direction: column; justify-content: space-between;
-    background: #eef0f3; color: #0b0c0e; font-family: "Host Grotesk", system-ui, sans-serif; }
-  .mark { display: flex; align-items: center; gap: 20px; font-size: 40px; font-weight: 500; letter-spacing: -0.02em; }
-  .mark img { width: 99px; height: 60px; }
-  h1 { margin: 0; font-size: 92px; line-height: 1.02; font-weight: 500; letter-spacing: -0.04em; max-width: 15ch; }
-  .foot { display: flex; justify-content: space-between; align-items: end; font: 400 22px/1.4 "JetBrains Mono", monospace; color: #5d6470; }
-  .foot b { font-weight: 500; color: #1f2de6; }
+  body {
+    box-sizing: border-box;
+    padding: 68px 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(60% 75% at 88% 18%, rgba(0, 102, 245, 0.34), transparent 70%),
+      radial-gradient(40% 50% at 10% 90%, rgba(5, 176, 252, 0.14), transparent 72%),
+      #070b14;
+    color: #f1f5f9;
+    font-family: "Host Grotesk", system-ui, sans-serif;
+    position: relative;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .mark { display: flex; align-items: center; gap: 16px; font-size: 32px; font-weight: 600; letter-spacing: -0.025em; color: #fff; }
+  .mark img { width: 56px; height: 34px; }
+  .pill {
+    font: 500 16px/1 "JetBrains Mono", monospace;
+    color: #bae6fd;
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.1);
+  }
+  .mid { display: flex; flex-direction: column; gap: 20px; max-width: 980px; }
+  h1 {
+    margin: 0;
+    font-size: 74px;
+    line-height: 1.03;
+    font-weight: 600;
+    letter-spacing: -0.038em;
+    color: #ffffff;
+  }
+  .sub {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.4;
+    color: #cbd5e1;
+    max-width: 36ch;
+  }
+  .foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 22px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    font: 500 20px/1.2 "JetBrains Mono", monospace;
+    color: #94a3b8;
+  }
+  .foot b { color: #38bdf8; font-weight: 600; }
 </style>
 </head>
 <body>
-  <div class="mark"><img src="../public/logo.svg" alt="">WeekndLabs</div>
-  <h1>Open-source tools for AI agents</h1>
-  <div class="foot"><span>Contexere, Selat, Heimsense</span><b>weekndlabs.com</b></div>
+  <div class="top">
+    <div class="mark"><img src="../public/logo.svg" alt="">WeekndLabs</div>
+    <span class="pill">MIT &amp; Apache 2.0</span>
+  </div>
+  <div class="mid">
+    <h1>Stop AI agents from leaking keys and burning context.</h1>
+    <p class="sub">Contexere, Selat, and Heimsense for Claude Code, Codex, and Cursor.</p>
+  </div>
+  <div class="foot">
+    <span>Built in Indonesia · PT Digital Manfaat Bersama</span>
+    <b>weekndlabs.com</b>
+  </div>
 </body>
 </html>
