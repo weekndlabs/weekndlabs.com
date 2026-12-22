@@ -1,238 +1,851 @@
 ---
-import Base from '../layouts/Base.astro';
-import { SITE } from '../../lib/site.js';
-// Real output, copied by script from a test run: contexere 0.9.2 scan over sessions
-// holding fake keys generated at run time. The AI PR Describer workflow is the usage
-// from its Marketplace page, pinned to the latest tag.
+import '../styles/site.css';
+import { SITE, siteGraph } from '../../lib/site.js';
+import { PRODUCTS } from '../../lib/products.js';
 import scanTxt from '../data/scan.txt?raw';
 import scanJson from '../data/scan-json.txt?raw';
 import prdYml from '../data/prd-usage.yml?raw';
+import { highlightJsonLine, highlightYamlLine, parseScanSummary } from '../data/syntax.mjs';
 
-const title = 'WeekndLabs: open-source infrastructure for AI agents';
-const description =
-  'Contexere, Selat and Heimsense give Claude Code, Codex and Cursor smaller context, shared credentials and a choice of model. MIT and Apache 2.0, built in Indonesia.';
-const gh = SITE.github;
+const url = `${SITE.url}/`;
+const og = `${SITE.url}/opengraph-image`;
+const sponsor = 'https://github.com/sponsors/fajarhide';
+const selatHosted = 'https://selat.weekndlabs.com/app';
+const contexereDocs = 'https://omni.weekndlabs.com';
 const mail = `mailto:${SITE.email}`;
+const secMail = `mailto:${SITE.security}`;
+const year = 2026;
 
-const selat = {
-  layout: 'free',
-  pulse: 'none',
-  alt: 'Claude Code calls Selat, which holds one OAuth grant each for GitHub, Google and Discord.',
-  nodes: [
-    { id: 'ag', label: 'Agent', icon: 'claude-code', at: [0.14, 0.5], atCompact: [0.5, 0.14] },
-    { id: 'se', label: 'Selat', icon: 'ui:key', at: [0.46, 0.5], atCompact: [0.5, 0.46] },
-    { id: 'gh', label: 'GitHub', icon: 'github', at: [0.84, 0.18], atCompact: [0.17, 0.84] },
-    { id: 'go', label: 'Google', icon: 'logos:google-icon', at: [0.84, 0.5], atCompact: [0.5, 0.84] },
-    { id: 'di', label: 'Discord', icon: 'discord', at: [0.84, 0.82], atCompact: [0.83, 0.84] },
-  ],
-  edges: [{ from: 'ag', to: 'se' }, { from: 'se', to: 'gh' }, { from: 'se', to: 'go' }, { from: 'se', to: 'di' }],
-};
-const heimsense = {
-  layout: 'free',
-  pulse: 'none',
-  alt: 'Claude Code sends its requests to Heimsense, which passes them to an OpenAI-compatible model.',
-  nodes: [
-    { id: 'cc', label: 'Claude Code', icon: 'claude-code', at: [0.17, 0.5], atCompact: [0.5, 0.16] },
-    { id: 'hs', label: 'Heimsense', icon: 'ui:route', at: [0.5, 0.5], atCompact: [0.5, 0.5] },
-    { id: 'md', label: 'Your model', icon: 'ui:cpu', done: true, at: [0.83, 0.5], atCompact: [0.5, 0.84] },
-  ],
-  edges: [{ from: 'cc', to: 'hs' }, { from: 'hs', to: 'md' }],
-};
+const byName = Object.fromEntries(PRODUCTS.map((p) => [p.name, p]));
+const contexere = byName.Contexere;
+const selat = byName.Selat;
+const heimsense = byName.Heimsense;
 
-const scanLines = scanTxt.trimEnd().split('\n');
+// Real output parsed directly from src/data/scan.txt & src/data/scan-json.txt
+const scanSummary = parseScanSummary(scanTxt);
+const parsedJson = JSON.parse(scanJson);
 const jsonLines = scanJson.trimEnd().split('\n');
-// the first finding; line numbers keep the cut visible
 const jsonFrom = jsonLines.indexOf('  "findings": [');
-// the workflow from its `jobs:` line on; line numbers keep the cut visible
-const yml = prdYml.trimEnd().split('\n');
-const ymlFrom = yml.indexOf('jobs:');
-const ymlLines = yml.slice(ymlFrom);
+const jsonDisplay = jsonLines.slice(jsonFrom, jsonFrom + 36).map((line, i) => ({
+  num: jsonFrom + i + 1,
+  html: highlightJsonLine(line),
+}));
 
-const lab = [
-  { name: 'AI PR Describer', icon: 'github-actions', line: 'A GitHub Action that writes the pull request description from the diff.', meta: 'v1.1.4', href: 'https://github.com/marketplace/actions/ai-pull-request-describer' },
-  { name: 'ForgePod', icon: 'ui:hammer', line: 'Ship the smallest thing that tests an assumption.', meta: 'Beta', href: 'https://forgepod.dev' },
-  { name: 'Bubo', icon: 'apple', line: 'A menu-bar Mac app that names the heavy app and quits it.', meta: 'v1.4', href: 'https://bubo.weekndlabs.com' },
-  { name: 'Design System', icon: 'ui:layout-grid', line: 'The components and tokens behind the lab, published in the open.', meta: 'v0.5.0', href: '/design' },
-  { name: 'Fifin', icon: 'claude', line: 'A personal-finance check for Indonesia, built on the Claude API.', meta: 'Live', href: 'https://fifin.id' },
+const ymlLines = prdYml.trimEnd().split('\n');
+const ymlFrom = ymlLines.indexOf('jobs:');
+const ymlDisplay = ymlLines.slice(ymlFrom).map((line, i) => ({
+  num: ymlFrom + i + 1,
+  html: highlightYamlLine(line),
+  highlight: line.includes('uses: fajarhide/ai-pr-describer@'),
+}));
+
+const agents = [
+  { name: 'Claude Code', src: '/assets/icons/claude-code.svg' },
+  { name: 'Codex', src: '/assets/icons/openai.svg' },
+  { name: 'Cursor', src: '/assets/icons/cursor.svg' },
+  { name: 'Gemini CLI', src: '/assets/icons/gemini.svg' },
+  { name: 'VS Code', src: '/assets/icons/visual-studio-code.svg' },
 ];
 
+const labIcons = {
+  'AI PR Describer': '/assets/icons/github-actions.svg',
+  'Bubo': '/assets/icons/apple.svg',
+  'ForgePod': '/assets/icons/ui-hammer.svg',
+  'Design System': '/assets/icons/ui-layout-grid.svg',
+  'Fifin': '/assets/icons/claude.svg',
+};
+
+const labOrder = ['AI PR Describer', 'Bubo', 'ForgePod', 'Design System', 'Fifin'];
+const labTools = labOrder
+  .map((name) => byName[name])
+  .filter(Boolean)
+  .map((p) => ({
+    name: p.name,
+    icon: labIcons[p.name],
+    line: p.blurb,
+    meta: p.version,
+    live: p.version === 'Live',
+    href: p.href,
+    external: p.href.startsWith('https://'),
+  }));
+
+const faqs = [
+  {
+    q: 'Is everything free and open source?',
+    a: 'Yes. Every repository is MIT or Apache 2.0 with no paid edition locked behind the download. Selat also offers an optional hosted service for teams, priced on tool calls.',
+    open: true,
+  },
+  {
+    q: 'Which coding agents does Contexere support?',
+    a: 'Claude Code, Codex, Cursor, Gemini CLI, OpenClaw, Hermes, Pi, and VS Code. The contexere scan command currently reads local session files from Claude Code, Codex, and Gemini.',
+    open: false,
+  },
+  {
+    q: 'Does Contexere block every secret from leaking?',
+    a: 'No, and we document that clearly. It redacts keys inside the tool output it rewrites before the model sees it. On Claude Code, the output of a failed command still reaches the model unchanged. contexere scan catches what got through by fingerprint, never printing the raw key.',
+    open: false,
+  },
+  {
+    q: 'When should a team use Selat Hosted instead of self-hosting?',
+    a: 'Self-host Selat if you want to run the OAuth hub inside your own infrastructure. Choose Selat Hosted when your team wants managed GitHub, Google, and Discord OAuth grants shared over MCP and REST with tool-call pricing.',
+    open: false,
+  },
+  {
+    q: 'Who builds WeekndLabs, and how do I report a security issue?',
+    isSecurity: true,
+    open: false,
+  },
+];
 ---
-<Base title={title} description={description} path="/">
-<Fragment slot="head">
-<link rel="stylesheet" href="/assets/ui/code/fragment.css">
-<link rel="stylesheet" href="/assets/diagrams/diagram.css">
-<link rel="modulepreload" href="/assets/moments/moments.js">
-<link rel="modulepreload" href="/assets/moments/lib.js">
-<link rel="modulepreload" href="/assets/moments/counter-rolls/moment.js">
-<style is:inline>
-  /* hero: one set, sized to its content. The terminal holds real contexere scan output. */
-  .hero__side .btn { margin-top: var(--s-6); }
-  .hero .ly-collage__set { position: relative; inset: auto; }
-  /* both columns top-aligned (a split), the pair centred in the first screen */
-  .hero--triptych .hero__grid { grid-template-rows: auto; align-items: start; align-content: center; }
-  .hero--triptych .hero__grid > .hero__side, .hero--triptych .hero__grid > .ly-collage { align-self: start; }
-  .hero--triptych .ly-collage { height: auto; }
-  .hero .ly-collage .ly-piece { position: relative; }
-  .ly-collage .pc { display: grid; gap: 8px; padding: 18px 20px; font: 400 14px/1.4 var(--font-text); color: var(--ink); background: #fff; }
-  .ly-collage .pc--term { width: 100%; padding: 0; background: #0b0c0e; color: #e2e5ea; }
-  .pc__head { display: flex; gap: 12px; padding: 10px 20px; border-bottom: 1px solid rgb(238 240 243 / .14); font: 500 13px/20px var(--font-text); color: #eef0f3; }
-  .pc__head span { color: #a9adb4; font-weight: 400; }
-  .pc--term pre { margin: 0; padding: 16px 20px 24px; font: 400 12px/19px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .pc--term pre > span { display: block; }
-  .pc--term .p { color: #a9adb4; }
-  .ly-collage .pc--card { width: 72%; margin: -12px 0 0 auto; z-index: 1; }
-  .pc .lbl { font-size: 13px; font-weight: 500; color: var(--muted); }
-  .pc code { font: 400 13px/1.5 var(--font-mono); }
-  /* the fix lines are trimmed: the findings stay one line each on a span-6 pane */
-  .pc--term .fx { display: none; }
-  @media (max-width: 1023px) {
-    .hero .ly-collage { min-height: 0; flex: none; }
-    .ly-collage .pc--card { display: none; }
-  }
-  @media (max-width: 639px) { .pc--term .gap { display: none; } .pc__head { flex-wrap: wrap; column-gap: 8px; row-gap: 0; } }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{SITE.title}</title>
+  <meta name="description" content={SITE.description}>
+  <link rel="canonical" href={url}>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content={SITE.name}>
+  <meta property="og:url" content={url}>
+  <meta property="og:title" content={SITE.title}>
+  <meta property="og:description" content={SITE.description}>
+  <meta property="og:image" content={og}>
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={SITE.title}>
+  <meta name="twitter:description" content={SITE.description}>
+  <meta name="twitter:image" content={og}>
+  <link rel="icon" href="/favicon.ico" sizes="16x16">
+  <link rel="icon" href="/icon.png" type="image/png" sizes="512x512">
+  <link rel="apple-touch-icon" href="/apple-icon.png" sizes="180x180">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#070b14">
+  <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(siteGraph())}></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  /* code panels in split frames: real output, cut by the frame's right and bottom edges */
-  .ui-code.out { width: 100%; }
-  .ui-code.out .ui-code__pre { color: color-mix(in oklab, var(--u-ink) 84%, var(--u-bg)); }
-  .ui-code.out .ui-code__tab { font-family: var(--font-mono); }
-  @media (max-width: 639px) { .ui-code.out .ui-code__ln { white-space: pre-wrap; overflow-wrap: anywhere; } }
+  <header class="site-header">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top" aria-label="WeekndLabs home">
+        <img src="/logo.svg" alt="" width="30" height="18">
+        <span>{SITE.name}</span>
+      </a>
 
-  #stack .panel { --p-h: 336px; }
-  /* stacked cards take two screens: taller diagrams fill them instead of leaving air under the last one */
-  @media (max-width: 1023px) { #stack .panel { --p-h: 440px; } }
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#stack">Stack</a>
+        <a href="#contexere">Contexere</a>
+        <a href="#hosted">Architecture</a>
+        <a href="#lab">Lab</a>
+        <a href="/about">About</a>
+      </nav>
 
-  /* the lab's rows: a real mark beside each name */
-  .lab-rows .rows__name { display: inline-flex; align-items: center; gap: 12px; }
-  .lab-rows .rows__name img { width: 24px; height: 24px; }
-  .lab-rows li { transition: background-color .2s; }
-  .lab-rows li:hover { background: var(--p-surface); }
-  .contexere-stats { margin-top: var(--s-6); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: var(--gutter, 24px); }
-  .contexere-stats > .stat:first-child { grid-column: 1 / span 2; }
-  .contexere-stats > .stat:last-child { grid-column: 3 / span 3; }
-  /* a phone: two halves, the second on the 12-column grid's middle line */
-  @media (max-width: 639px) { .contexere-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .contexere-stats > .stat:is(:first-child, :last-child) { grid-column: auto; } }
-  .agent-icons { display: flex; gap: var(--s-3); margin-top: var(--s-6); }
-  .agent-icons img { width: 32px; height: 32px; }
-</style>
-</Fragment>
-  <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="span-5 hero__side">
-        <h1 id="hero-h">Open-source tools for AI agents</h1>
-        <p class="hero__lead">Contexere, Selat and Heimsense: 3 layers for context, credentials and models under Claude Code, Codex and Cursor. Built in Indonesia.</p>
-        <a class="btn btn--primary" href={gh}>Get the code<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <div class="nav-actions">
+        <a class="nav-gh" href={SITE.github} target="_blank" rel="noopener noreferrer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a class="btn btn--primary btn--sm" href={SITE.github} target="_blank" rel="noopener noreferrer">Get the code</a>
+        <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h14M3 14h14"/>
+          </svg>
+        </button>
       </div>
-      <div class="ly-collage span-6 start-7">
-        <div class="ly-collage__set is-on">
-          <div class="ly-piece pc pc--term ui ui-shot">
-            <div class="pc__head">contexere 0.9.2<span>real output, test sessions holding fake keys</span></div>
-            <pre><span><span class="p">$ </span>contexere scan</span>{scanLines.map((l) => <span class={l === '' ? 'gap' : l.startsWith('      ') ? 'fx' : undefined}>{l || ' '}</span>)}</pre>
+    </div>
+  </header>
+
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation">
+    <a href="#stack">Stack</a>
+    <a href="#contexere">Contexere</a>
+    <a href="#hosted">Architecture &amp; Hosted</a>
+    <a href="#lab">Lab Tools</a>
+    <a href="/about">About</a>
+    <a href="/philosophy">Philosophy</a>
+    <div class="mobile-menu-cta">
+      <a class="btn btn--primary" href={SITE.github} target="_blank" rel="noopener noreferrer">Get the code on GitHub</a>
+      <a class="btn btn--secondary-dark" href={selatHosted} target="_blank" rel="noopener noreferrer">Open Selat Hosted</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-h">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-meta">
+            <span class="hero-dot" aria-hidden="true"></span>
+            <span>MIT &amp; Apache 2.0 · Built in {SITE.country}</span>
           </div>
-          <div class="ly-piece pc pc--card">
-            <span class="lbl">Contexere v0.9.2</span>
-            <code>brew install fajarhide/tap/contexere</code>
-            <code>cargo install contexere</code>
+
+          <h1 id="hero-h">Stop AI agents from leaking keys and burning context.</h1>
+
+          <p class="hero-lead">
+            Contexere, Selat, and Heimsense give Claude Code, Codex, and Cursor redacted tool output, shared OAuth credentials, and any model backend you choose.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#contexere">Inspect real scan output</a>
+            <a class="btn btn--secondary-dark" href={selatHosted} target="_blank" rel="noopener noreferrer">Try Selat hosted</a>
+          </div>
+
+          <div class="install-box" aria-label="Install Contexere">
+            <div class="install-tabs" role="tablist" aria-label="Package manager">
+              <button class="install-tab" type="button" role="tab" aria-selected="true" data-install="brew install fajarhide/tap/contexere">Homebrew</button>
+              <button class="install-tab" type="button" role="tab" aria-selected="false" data-install="cargo install contexere">Cargo</button>
+            </div>
+            <div class="install-cmd-row">
+              <code class="install-cmd"><span class="prompt">$</span><span id="install-cmd-text">brew install fajarhide/tap/contexere</span></code>
+              <button class="copy-btn" type="button" data-copy-target="install-cmd-text" aria-label="Copy install command">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="agent-strip">
+            <div class="agent-strip-icons">
+              {agents.map((a) => (
+                <span class="agent-chip" title={a.name}>
+                  <img src={a.src} alt={a.name} width="20" height="20">
+                </span>
+              ))}
+            </div>
+            <span>Works with Claude Code, Codex, Cursor, Gemini CLI, VS Code, OpenClaw, Hermes, and Pi.</span>
+          </div>
+        </div>
+
+        <div class="terminal-window" id="hero-terminal" aria-label="Real contexere scan output">
+          <div class="term-chrome">
+            <div class="term-title-wrap">
+              <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="term-title">contexere {contexere.version.replace(/^v/, '')}</span>
+            </div>
+            <span class="term-tag">Test run · fake keys</span>
+          </div>
+
+          <div class="term-body">
+            <div class="term-cmd-line">
+              <span class="prompt">$</span>
+              <span>contexere scan</span>
+            </div>
+            <p class="term-coverage">{scanSummary.coverageLine}</p>
+
+            <div class="term-alert">
+              <span>{scanSummary.headlineLine}</span>
+              <span class="term-exit">EXIT 1</span>
+            </div>
+
+            <div class="term-findings">
+              {scanSummary.findings.map((f) => (
+                <div class="term-finding">
+                  <div class="term-finding-top">
+                    <span class={`kind-badge kind-badge--${f.kind}`}>{f.kind}</span>
+                    <span class="fp-code">fp {f.fp}</span>
+                    <span class="term-route">{f.route}</span>
+                    <span class="term-meta">{f.meta}</span>
+                  </div>
+                  <p class="term-fix">Fix: {f.fix}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="term-footer">
+            <div class="term-switch" role="group" aria-label="Terminal detail level">
+              <button type="button" data-term-mode="summary" aria-pressed="true">Summary</button>
+              <button type="button" data-term-mode="fixes" aria-pressed="false">Show fix steps</button>
+            </div>
+            <span class="term-exit-note">Fingerprints only, never raw keys</span>
           </div>
         </div>
       </div>
-    </div></div>
-  </section>
+    </section>
 
-  <section class="section" id="contexere" style="--hm: 2" aria-labelledby="contexere-h">
-    <div class="wrap">
-      <div class="grid grid--top fill">
-        <div class="span-5 split-col">
-          <h2 id="contexere-h">Contexere finds and redacts keys in agent output</h2>
-          <p>It redacts keys in the tool output it rewrites, before the model sees it. <code>contexere scan</code> reads your Claude Code, Codex and Gemini sessions and lists the keys already sent, by fingerprint, never the key itself. It also shrinks noisy tool output and folds a file the agent already read into a short handle. Next on the roadmap: a local vault for agent keys.</p>
-          <a class="link" href="https://github.com/fajarhide/contexere">See Contexere on GitHub</a>
-          <div class="stats contexere-stats split-col__end" data-moment="counter-rolls">
-            <div class="stat"><p class="t-stat">8</p><p class="t-small muted">agents Contexere works with</p></div>
-            <div class="stat"><p class="t-stat">3</p><p class="t-small muted">agents whose sessions scan reads</p></div>
+    <!-- 3-Layer Stack Overview -->
+    <section class="band band--light" id="stack" aria-labelledby="stack-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">01 / The stack</p>
+          <h2 id="stack-h">Three independent layers. Install only what you need.</h2>
+          <p>Each tool runs standalone with zero lock-in. Use Contexere to guard local context, Selat to share OAuth grants across agents, or Heimsense to swap Claude Code onto any OpenAI-compatible model.</p>
+        </div>
+
+        <div class="stack-grid">
+          <article class="layer-card layer-card--featured">
+            <div class="layer-top">
+              <span class="layer-index">01 · Context &amp; secrets</span>
+              <span class="layer-version">{contexere.version}</span>
+            </div>
+            <h3>{contexere.name}</h3>
+            <p class="layer-role">Apache 2.0 · Rust CLI</p>
+            <p class="layer-desc">Redacts keys in rewritten tool output, shrinks verbose logs, and audits past sessions before leaks spread.</p>
+            <ul class="layer-points">
+              <li>Folds files an agent already read into short handles</li>
+              <li>Scans Claude Code, Codex, and Gemini logs by fingerprint</li>
+              <li>Next on roadmap: local vault for agent keys</li>
+            </ul>
+            <div class="layer-actions">
+              <a class="btn btn--primary btn--sm" href={contexere.href} target="_blank" rel="noopener noreferrer">View Contexere</a>
+              <a class="text-link" href={contexereDocs} target="_blank" rel="noopener noreferrer">Read docs →</a>
+            </div>
+          </article>
+
+          <article class="layer-card">
+            <div class="layer-top">
+              <span class="layer-index">02 · Credentials</span>
+              <span class="layer-version">{selat.version}</span>
+            </div>
+            <h3>{selat.name}</h3>
+            <p class="layer-role">Open source · Hosted option</p>
+            <p class="layer-desc">Connect GitHub, Google, or Discord once and let your agents share that single OAuth grant over MCP and REST.</p>
+            <ul class="layer-points">
+              <li>Stop pasting personal access tokens into agent prompts</li>
+              <li>One grant exposed cleanly via MCP and REST</li>
+              <li>Self-host free or run hosted, priced on tool calls</li>
+            </ul>
+            <div class="layer-actions">
+              <a class="btn btn--dark-solid btn--sm" href={selatHosted} target="_blank" rel="noopener noreferrer">Launch hosted</a>
+              <a class="text-link" href="https://github.com/fajarhide/selat" target="_blank" rel="noopener noreferrer">GitHub →</a>
+            </div>
+          </article>
+
+          <article class="layer-card">
+            <div class="layer-top">
+              <span class="layer-index">03 · Model routing</span>
+              <span class="layer-version">{heimsense.version}</span>
+            </div>
+            <h3>{heimsense.name}</h3>
+            <p class="layer-role">Open source · Go proxy</p>
+            <p class="layer-desc">A lightweight Go proxy that points Claude Code at any OpenAI-compatible model you choose to pay for.</p>
+            <ul class="layer-points">
+              <li>Keep your Claude Code workflow with any backend</li>
+              <li>Route to your own provider and billing account</li>
+              <li>Minimal Go binary built to stay out of the way</li>
+            </ul>
+            <div class="layer-actions">
+              <a class="btn btn--secondary-light btn--sm" href={heimsense.href} target="_blank" rel="noopener noreferrer">View Heimsense</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contexere Deep Dive -->
+    <section class="band band--white" id="contexere" aria-labelledby="contexere-h">
+      <div class="wrap split-grid">
+        <div class="deep-copy">
+          <p class="eyebrow">02 / Flagship tool</p>
+          <h2 id="contexere-h">Audit what already reached the provider.</h2>
+          <p>
+            <code>contexere scan</code> reads your local Claude Code, Codex, and Gemini sessions and reports every detected key by fingerprint, never printing the secret itself.
+          </p>
+
+          <div class="capability-list">
+            <div class="capability-item">
+              <strong>Smaller context windows</strong>
+              <p>Shrinks noisy tool output and folds files the agent already read into short handles so sessions stay leaner.</p>
+            </div>
+            <div class="capability-item">
+              <strong>Redaction before the model sees it</strong>
+              <p>Rewrites matching keys in tool output before forwarding results back to the LLM provider.</p>
+            </div>
+            <div class="capability-item capability-item--note">
+              <strong>Honest scope on Claude Code</strong>
+              <p>Output from a failed command still reaches the model unchanged on Claude Code. Run <code>contexere scan</code> to list what got through.</p>
+            </div>
+          </div>
+
+          <div class="fact-row">
+            <div class="fact-item">
+              <p class="fact-num">8</p>
+              <p class="fact-lbl">supported coding agents</p>
+            </div>
+            <div class="fact-item">
+              <p class="fact-num">3</p>
+              <p class="fact-lbl">session logs scanned</p>
+            </div>
+            <div class="fact-item">
+              <p class="fact-num">{contexere.version.replace(/^v/, '')}</p>
+              <p class="fact-lbl">Apache 2.0 release</p>
+            </div>
+          </div>
+
+          <div class="deep-links">
+            <a class="btn btn--primary" href={contexere.href} target="_blank" rel="noopener noreferrer">See Contexere on GitHub</a>
+            <a class="btn btn--secondary-light" href={contexereDocs} target="_blank" rel="noopener noreferrer">Open docs</a>
           </div>
         </div>
-        <div class="frame frame--split frame--fill span-6 start-7">
-          <div class="stage stage--fade-br">
-            <div class="at-corner wide to-edge" style="--ax: 56px; --ay: 56px; --w: 680px">
-              <div class="ui ui-panel ui-code out">
-                <div class="ui-code__tabs"><span class="ui-code__tab is-on">contexere scan --json</span></div>
-                <pre class="ui-code__pre"><code>{jsonLines.slice(jsonFrom).map((l, i) => <span class="ui-code__ln" data-n={jsonFrom + i + 1}>{l || ' '}</span>)}</code></pre>
+
+        <div class="inspector" aria-label="Contexere output inspector">
+          <div class="inspector-bar">
+            <div class="tab-group" role="tablist" aria-label="Contexere output view">
+              <button class="tab-btn" type="button" role="tab" id="tab-findings" aria-controls="panel-findings" aria-selected="true">Findings ({parsedJson.findings.length})</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-json" aria-controls="panel-json" aria-selected="false">scan --json</button>
+              <button class="tab-btn" type="button" role="tab" id="tab-roadmap" aria-controls="panel-roadmap" aria-selected="false">Roadmap</button>
+            </div>
+            <button class="copy-btn" type="button" id="copy-json-btn" data-copy-raw="json">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy JSON</span>
+            </button>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-findings" aria-labelledby="tab-findings">
+            <div class="finding-cards">
+              {parsedJson.findings.map((item) => (
+                <div class="finding-card">
+                  <div class="finding-card-head">
+                    <span class={`kind-badge kind-badge--${item.kind}`}>{item.kind}</span>
+                    <span class="fp-code">fp {item.fp}</span>
+                    <span class="finding-card-meta">{item.tier} · {item.first}</span>
+                  </div>
+                  <p class="finding-card-route">{item.routes.join(', ')}</p>
+                  <p class="finding-card-fix">{item.fix}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden>
+            <pre class="code-scroll"><code>{jsonDisplay.map((line) => (
+              <span class="code-ln" data-n={line.num} set:html={line.html} />
+            ))}</code></pre>
+          </div>
+
+          <div class="tab-panel" role="tabpanel" id="panel-roadmap" aria-labelledby="tab-roadmap" hidden>
+            <div class="roadmap-box">
+              <div class="roadmap-item">
+                <span class="roadmap-item-label">Quick start</span>
+                <h3>Run your first scan in seconds</h3>
+                <p>Install via Homebrew (<code>brew install fajarhide/tap/contexere</code>) or Cargo (<code>cargo install contexere</code>), then run <code>contexere scan</code> to inspect existing session files.</p>
               </div>
+              <div class="roadmap-item">
+                <span class="roadmap-item-label">JSON automation</span>
+                <h3>Machine-readable exit codes</h3>
+                <p>Use <code>contexere scan --json</code> inside scripts or local checks. Exits with code <code>1</code> whenever findings need rotation.</p>
+              </div>
+              <div class="roadmap-item">
+                <span class="roadmap-item-label">Next on roadmap</span>
+                <h3>Local vault for agent keys</h3>
+                <p>Store agent credentials locally instead of scattering secrets inside project <code>.env</code> files and shell histories.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-note">
+            <span>Captured from contexere {contexere.version.replace(/^v/, '')} over test sessions holding fake keys</span>
+            <span>Exit code: {parsedJson.exit_code}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dark Architecture Band: Selat & Heimsense -->
+    <section class="band band--dark" id="hosted" aria-labelledby="hosted-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">03 / Credentials &amp; routing</p>
+          <h2 id="hosted-h">Share one OAuth grant and route to any model.</h2>
+          <p>Run both tools open source on your own machine, or offload team OAuth sharing to Selat Hosted with usage priced on tool calls.</p>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <h3>{selat.name}</h3>
+              <span class="arch-badge">MCP &amp; REST · Hosted</span>
+            </div>
+            <p>Connect GitHub, Google, or Discord once. Your coding agents share that single OAuth grant over MCP and REST without copying raw tokens.</p>
+
+            <div class="flow-stage" role="img" aria-label="Architecture: Claude Code connects to Selat over MCP or REST, which shares one OAuth grant for GitHub, Google, and Discord.">
+              <div class="flow-svg-row">
+                <div class="flow-node">
+                  <span class="flow-node-icon"><img src="/assets/icons/claude-code.svg" alt="" width="22" height="22" loading="lazy"></span>
+                  <span>Agent</span>
+                  <span class="flow-node-sub">MCP / REST</span>
+                </div>
+
+                <div class="flow-wire" aria-hidden="true"></div>
+
+                <div class="flow-node flow-node--hub">
+                  <span class="flow-node-icon"><img src="/assets/icons/ui-key.svg" alt="" width="22" height="22" loading="lazy"></span>
+                  <span>{selat.name}</span>
+                  <span class="flow-node-sub">1 OAuth grant</span>
+                </div>
+
+                <div class="flow-wire flow-wire--delay" aria-hidden="true"></div>
+
+                <div class="flow-stack">
+                  <div class="flow-node">
+                    <span class="flow-node-icon"><img src="/assets/icons/github.svg" alt="" width="18" height="18" loading="lazy"></span>
+                    <span>GitHub</span>
+                  </div>
+                  <div class="flow-node">
+                    <span class="flow-node-icon"><img src="/assets/icons/google-icon.svg" alt="" width="18" height="18" loading="lazy"></span>
+                    <span>Google</span>
+                  </div>
+                  <div class="flow-node">
+                    <span class="flow-node-icon"><img src="/assets/icons/discord.svg" alt="" width="18" height="18" loading="lazy"></span>
+                    <span>Discord</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="arch-callout-wrap">
+              <div class="arch-callout">
+                <p class="arch-callout-text"><strong>Teams:</strong> hosted option priced on tool calls.</p>
+                <div class="arch-actions">
+                  <a class="btn btn--primary btn--sm" href={selatHosted} target="_blank" rel="noopener noreferrer">Open Selat Hosted</a>
+                  <a class="text-link text-link--dark" href="https://github.com/fajarhide/selat" target="_blank" rel="noopener noreferrer">Repo →</a>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-card-head">
+              <h3>{heimsense.name}</h3>
+              <span class="arch-badge">Go proxy · {heimsense.version}</span>
+            </div>
+            <p>Point Claude Code at any OpenAI-compatible model endpoint you choose to pay for, routed cleanly through a single Go proxy.</p>
+
+            <div class="flow-stage" role="img" aria-label="Architecture: Claude Code sends requests to Heimsense, a Go proxy that forwards them to any OpenAI-compatible model.">
+              <div class="flow-svg-row">
+                <div class="flow-node">
+                  <span class="flow-node-icon"><img src="/assets/icons/claude-code.svg" alt="" width="22" height="22" loading="lazy"></span>
+                  <span>Claude Code</span>
+                  <span class="flow-node-sub">Local CLI</span>
+                </div>
+
+                <div class="flow-wire" aria-hidden="true"></div>
+
+                <div class="flow-node flow-node--hub">
+                  <span class="flow-node-icon"><img src="/assets/icons/ui-route.svg" alt="" width="22" height="22" loading="lazy"></span>
+                  <span>{heimsense.name}</span>
+                  <span class="flow-node-sub">Go proxy</span>
+                </div>
+
+                <div class="flow-wire flow-wire--delay" aria-hidden="true"></div>
+
+                <div class="flow-node">
+                  <span class="flow-node-icon"><img src="/assets/icons/ui-cpu.svg" alt="" width="22" height="22" loading="lazy"></span>
+                  <span>Your model</span>
+                  <span class="flow-node-sub">OpenAI-compat</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="arch-callout-wrap">
+              <div class="arch-callout">
+                <p class="arch-callout-text"><strong>Open source:</strong> bring your own provider &amp; key.</p>
+                <div class="arch-actions">
+                  <a class="btn btn--secondary-dark btn--sm" href={heimsense.href} target="_blank" rel="noopener noreferrer">View Heimsense</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- More Products from the Lab -->
+    <section class="band band--light" id="lab" aria-labelledby="lab-h">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">04 / Shipped tools</p>
+          <h2 id="lab-h">More from the lab.</h2>
+          <p>Focused developer actions, Mac utilities, and production tools built in the open alongside the core agent stack.</p>
+        </div>
+
+        <div class="lab-grid">
+          <div class="lab-list">
+            {labTools.map((tool) => (
+              <a class="lab-row" href={tool.href} target={tool.external ? '_blank' : undefined} rel={tool.external ? 'noopener noreferrer' : undefined}>
+                <span class="lab-icon">
+                  <img src={tool.icon} alt="" width="24" height="24" loading="lazy">
+                </span>
+                <span class="lab-info">
+                  <h3>{tool.name}</h3>
+                  <p>{tool.line}</p>
+                </span>
+                <span class={`lab-meta ${tool.live ? 'lab-meta--live' : ''}`}>{tool.meta}</span>
+              </a>
+            ))}
+          </div>
+
+          <div class="yaml-card" aria-label="AI PR Describer GitHub Action workflow">
+            <div class="yaml-bar">
+              <span class="yaml-title">.github/workflows/pr-describer.yml</span>
+              <button class="copy-btn" type="button" data-copy-raw="yaml">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy YAML</span>
+              </button>
+            </div>
+            <div class="yaml-body">
+              <pre class="code-scroll"><code>{ymlDisplay.map((line) => (
+                <span class={`code-ln ${line.highlight ? 'is-highlight' : ''}`} data-n={line.num} set:html={line.html} />
+              ))}</code></pre>
+            </div>
+            <div class="yaml-foot">
+              <span>AI PR Describer {byName['AI PR Describer'].version} · GitHub Marketplace</span>
+              <a class="text-link text-link--dark" href={byName['AI PR Describer'].href} target="_blank" rel="noopener noreferrer">Install Action →</a>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="stack" style="--hm: 2" aria-labelledby="stack-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="stack-h">Credentials and models for your agents. <span class="muted">Each layer installs on its own.</span></h2>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-6">
-          <h3>Selat shares one OAuth grant</h3>
-          <p>Selat connects GitHub, Google or Discord once, and your agents share that grant over MCP and REST. Teams can run it hosted.</p>
-          <div class="panel"><div class="dg" data-diagram={JSON.stringify(selat)} data-dg-still></div></div>
-        </article>
-        <article class="card card--row card--open span-6">
-          <h3>Heimsense routes Claude Code to any model</h3>
-          <p>A Go proxy that points Claude Code at any OpenAI-compatible model you choose to pay for.</p>
-          <div class="panel"><div class="dg" data-diagram={JSON.stringify(heimsense)} data-dg-still></div></div>
-        </article>
-      </div>
-    </div>
-  </section>
+    <!-- Questions & Commercial Inquiries -->
+    <section class="band band--white" id="questions" aria-labelledby="questions-h">
+      <div class="wrap faq-grid">
+        <div class="faq-side">
+          <p class="eyebrow">05 / Questions</p>
+          <h2 id="questions-h">Straight answers before you install.</h2>
+          <p>Everything here is open source and built to be read. Need help integrating agent tooling for your engineering team, or want to sponsor ongoing releases?</p>
+          <div class="faq-actions">
+            <a class="btn btn--dark-solid" href={mail}>Email {SITE.email}</a>
+            <a class="btn btn--secondary-light" href={sponsor} target="_blank" rel="noopener noreferrer">Sponsor on GitHub</a>
+          </div>
+          <div class="faq-founder">
+            Maintained by <a href={SITE.founder.url} target="_blank" rel="noopener noreferrer">{SITE.founder.name}</a> in {SITE.country} ({SITE.legalName}).<br>
+            Security disclosures: <a href={secMail}>{SITE.security}</a>
+          </div>
+        </div>
 
-  <section class="section" id="lab" style="--hm: 2" aria-labelledby="lab-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="lab-h">More products from the lab</h2>
-      </div>
-      <div class="grid grid--top fill">
-        <ul class="rows lab-rows span-6">
-          {lab.map((p) => (
-            <li><span class="rows__name"><img data-icon={p.icon} src={`/assets/icons/${p.icon.replace(':', '-')}.svg`} alt="" width="24" height="24" loading="lazy"><a class="link" href={p.href}>{p.name}</a></span><p>{p.line}</p><span class="rows__value">{p.meta}</span></li>
+        <div class="faq-list">
+          {faqs.map((item) => (
+            <details class="faq-item" open={item.open}>
+              <summary>
+                <span>{item.q}</span>
+                <svg class="faq-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 7.5l5 5 5-5"/>
+                </svg>
+              </summary>
+              <div class="faq-answer">
+                {item.isSecurity ? (
+                  <p>
+                    {SITE.founder.name} started {SITE.name} in {SITE.country} under {SITE.legalName}. For vulnerabilities, email <a href={secMail}>{SITE.security}</a> directly rather than opening a public GitHub issue.
+                  </p>
+                ) : (
+                  <p>{item.a}</p>
+                )}
+              </div>
+            </details>
           ))}
-        </ul>
-        <div class="frame frame--split frame--fill span-6 start-7">
-          <div class="stage stage--fade-br">
-            <div class="at-corner wide to-edge" style="--ax: 56px; --ay: 56px; --w: 680px">
-              <div class="ui ui-panel ui-code out">
-                <div class="ui-code__tabs"><span class="ui-code__tab is-on">Marketplace usage</span></div>
-                <pre class="ui-code__pre"><code>{ymlLines.map((l, i) => <span class="ui-code__ln" data-n={ymlFrom + i + 1}>{l || ' '}</span>)}</code></pre>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <section class="section" id="questions" style="--hm: 2" aria-labelledby="questions-h">
+  <footer class="site-footer" id="contact">
     <div class="wrap">
-      <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="questions-h">Questions</h2>
-          <p class="muted">Anything else, or work for your team, write to us.</p>
-          <a class="link" href={mail}>Email us</a>
-          <div class="agent-icons">
-            <img data-icon="claude-code" src="/assets/icons/claude-code.svg" alt="Claude Code" width="32" height="32" loading="lazy">
-            <img data-icon="openai" src="/assets/icons/openai.svg" alt="Codex" width="32" height="32" loading="lazy">
-            <img data-icon="cursor" src="/assets/icons/cursor.svg" alt="Cursor" width="32" height="32" loading="lazy">
-            <img data-icon="gemini" src="/assets/icons/gemini.svg" alt="Gemini CLI" width="32" height="32" loading="lazy">
-            <img data-icon="visual-studio-code" src="/assets/icons/visual-studio-code.svg" alt="VS Code" width="32" height="32" loading="lazy">
+      <div class="cta-panel">
+        <div class="cta-copy">
+          <h2>Ship safer AI coding workflows today.</h2>
+          <p>Scan your local agent sessions by fingerprint, share OAuth grants once, and route Claude Code to any OpenAI-compatible model.</p>
+        </div>
+        <div class="cta-actions">
+          <div class="cta-buttons">
+            <a class="btn btn--primary" href={SITE.github} target="_blank" rel="noopener noreferrer">Browse repositories</a>
+            <a class="btn btn--secondary-dark" href={selatHosted} target="_blank" rel="noopener noreferrer">Try Selat hosted</a>
+          </div>
+          <div class="cta-cli">
+            <code>$ brew install fajarhide/tap/contexere</code>
+            <button class="copy-btn" type="button" data-copy-text="brew install fajarhide/tap/contexere" aria-label="Copy Homebrew install command">Copy</button>
           </div>
         </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>What is the price?</h3><p>Nothing. Every project is MIT or Apache 2.0, with no paid edition behind the download. Selat also runs hosted for teams, priced on tool calls.</p></div>
-          <div class="faq__item"><h3>Which agents does Contexere support?</h3><p>Claude Code, Codex, Cursor, Gemini CLI, OpenClaw, Hermes, Pi and VS Code.</p></div>
-          <div class="faq__item"><h3>Does Contexere stop every key?</h3><p>No. It redacts keys in the output it rewrites. On Claude Code the output of a command that fails still reaches the model as it is. <code>contexere scan</code> lists what got through by fingerprint, never the key itself.</p></div>
-          <div class="faq__item"><h3>Who is the team behind it?</h3><p>{SITE.founder.name} started the lab in {SITE.country}. The company is {SITE.legalName}.</p></div>
-          <div class="faq__item"><h3>How do I report a security issue?</h3><p>Write to the <a class="link" href={`mailto:${SITE.security}`}>security inbox</a> rather than opening a public issue.</p></div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top">
+            <img src="/logo.svg" alt="" width="30" height="18" loading="lazy">
+            <span>{SITE.name}</span>
+          </a>
+          <p>Open-source infrastructure for AI coding agents. MIT and Apache 2.0, built in {SITE.country}.</p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Stack</h3>
+          <ul>
+            <li><a href="#contexere">Contexere overview</a></li>
+            <li><a href={contexere.href} target="_blank" rel="noopener noreferrer">Contexere repo</a></li>
+            <li><a href="https://github.com/fajarhide/selat" target="_blank" rel="noopener noreferrer">Selat repo</a></li>
+            <li><a href={selatHosted} target="_blank" rel="noopener noreferrer">Selat hosted</a></li>
+            <li><a href={heimsense.href} target="_blank" rel="noopener noreferrer">Heimsense repo</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Lab</h3>
+          <ul>
+            <li><a href={byName['AI PR Describer'].href} target="_blank" rel="noopener noreferrer">AI PR Describer</a></li>
+            <li><a href={byName.Bubo.href} target="_blank" rel="noopener noreferrer">Bubo for Mac</a></li>
+            <li><a href={byName.ForgePod.href} target="_blank" rel="noopener noreferrer">ForgePod</a></li>
+            <li><a href="/design">Design System</a></li>
+            <li><a href={byName.Fifin.href} target="_blank" rel="noopener noreferrer">Fifin</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Company</h3>
+          <ul>
+            <li><a href="/about">About</a></li>
+            <li><a href="/philosophy">Philosophy</a></li>
+            <li><a href={sponsor} target="_blank" rel="noopener noreferrer">Sponsor</a></li>
+            <li><a href={mail}>Support</a></li>
+            <li><a href="/privacy-policy">Privacy</a></li>
+            <li><a href="/terms-of-service">Terms</a></li>
+          </ul>
         </div>
       </div>
+
+      <div class="footer-legal">
+        <span>&copy; {year} {SITE.legalName}</span>
+        <span>Product names and logos are trademarks of their owners.</span>
+      </div>
     </div>
-  </section>
-<script is:inline slot="scripts" type="module" src="/assets/diagrams/mount.js"></script>
-</Base>
+  </footer>
+
+  <!-- Safe raw text payloads for copy buttons -->
+  <script type="text/plain" id="raw-json" is:inline set:html={scanJson.trimEnd()}></script>
+  <script type="text/plain" id="raw-yaml" is:inline set:html={prdYml.trimEnd()}></script>
+
+  <script is:inline>
+    (function () {
+      const toggle = document.getElementById('nav-toggle');
+      const menu = document.getElementById('mobile-menu');
+      const barsIcon = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 14h14"/></svg>';
+      const closeIcon = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>';
+
+      const setMenuOpen = (open) => {
+        if (!toggle || !menu) return;
+        menu.classList.toggle('is-open', open);
+        document.body.classList.toggle('menu-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        toggle.innerHTML = open ? closeIcon : barsIcon;
+      };
+
+      toggle?.addEventListener('click', () => {
+        setMenuOpen(!menu?.classList.contains('is-open'));
+      });
+
+      menu?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMenuOpen(false));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu?.classList.contains('is-open')) {
+          setMenuOpen(false);
+          toggle?.focus();
+        }
+      });
+
+      window.matchMedia('(min-width: 821px)').addEventListener('change', (e) => {
+        if (e.matches) setMenuOpen(false);
+      });
+
+      const installTabs = Array.from(document.querySelectorAll('.install-tab'));
+      const installCmdEl = document.getElementById('install-cmd-text');
+      installTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          installTabs.forEach((t) => t.setAttribute('aria-selected', 'false'));
+          tab.setAttribute('aria-selected', 'true');
+          if (installCmdEl && tab.dataset.install) {
+            installCmdEl.textContent = tab.dataset.install;
+          }
+        });
+      });
+
+      const heroTerminal = document.getElementById('hero-terminal');
+      const termBtns = Array.from(document.querySelectorAll('[data-term-mode]'));
+      termBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.termMode;
+          termBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          heroTerminal?.classList.toggle('show-fixes', mode === 'fixes');
+        });
+      });
+
+      const inspectorTabs = Array.from(document.querySelectorAll('.inspector [role="tab"]'));
+      const activateTab = (tab) => {
+        inspectorTabs.forEach((t) => {
+          const selected = t === tab;
+          t.setAttribute('aria-selected', String(selected));
+          const panelId = t.getAttribute('aria-controls');
+          const panel = panelId ? document.getElementById(panelId) : null;
+          if (panel) panel.hidden = !selected;
+        });
+      };
+
+      inspectorTabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => activateTab(tab));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          e.preventDefault();
+          const next = e.key === 'ArrowRight'
+            ? inspectorTabs[(idx + 1) % inspectorTabs.length]
+            : inspectorTabs[(idx - 1 + inspectorTabs.length) % inspectorTabs.length];
+          activateTab(next);
+          next.focus();
+        });
+      });
+
+      const flashCopied = (btn) => {
+        const label = btn.querySelector('span') || btn;
+        const original = label.textContent;
+        btn.classList.add('is-copied');
+        label.textContent = 'Copied';
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          label.textContent = original;
+        }, 1600);
+      };
+
+      const copyText = async (text, btn) => {
+        if (!text) return;
+        try {
+          await navigator.clipboard.writeText(text);
+          flashCopied(btn);
+        } catch {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            flashCopied(btn);
+          } finally {
+            ta.remove();
+          }
+        }
+      };
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.copyTarget) {
+            const el = document.getElementById(btn.dataset.copyTarget);
+            copyText(el?.textContent?.trim() || '', btn);
+          } else if (btn.dataset.copyRaw) {
+            const el = document.getElementById(`raw-${btn.dataset.copyRaw}`);
+            copyText(el?.textContent || '', btn);
+          } else if (btn.dataset.copyText) {
+            copyText(btn.dataset.copyText, btn);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
