@@ -1,6 +1,7 @@
 ---
 // One shell for every page: head, nav, footer and the kit's scripts.
 // Page-only styles go in the "head" slot, page-only scripts in "scripts".
+import '../styles/fonts.css';
 import { SITE, siteGraph } from '../../lib/site.js';
 
 interface Props { title: string; description: string; path: string }
@@ -41,7 +42,6 @@ const year = 2026;
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/system.css">
 <link rel="stylesheet" href="/assets/ui/cards.css">
 <link rel="stylesheet" href="/assets/motion/motion.css">
