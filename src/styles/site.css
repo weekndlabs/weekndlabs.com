@@ -1343,7 +1343,7 @@ body.menu-open {
 .syn-num { color: #fcd34d; }
 .syn-bool { color: #fb923c; }
 .syn-punct { color: #64748b; }
-.syn-comment { color: #64748b; font-style: italic; }
+.syn-comment { color: #8391a7; font-style: italic; }
 .syn-expr { color: #fde68a; }
 
 .roadmap-box {

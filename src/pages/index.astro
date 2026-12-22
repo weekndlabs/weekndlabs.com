@@ -1,4 +1,5 @@
 ---
+import '../styles/fonts.css';
 import '../styles/site.css';
 import { SITE, siteGraph } from '../../lib/site.js';
 import { PRODUCTS } from '../../lib/products.js';
@@ -140,7 +141,6 @@ const faqSchema = {
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#070b14">
   <link rel="preload" href="/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/fonts/fonts.css">
   <script type="application/ld+json" is:inline set:html={JSON.stringify(siteGraph())}></script>
   <script type="application/ld+json" is:inline set:html={JSON.stringify(faqSchema)}></script>
 </head>
