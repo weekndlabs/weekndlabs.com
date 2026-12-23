@@ -1,0 +1,84 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+import prdYml from '../../data/prd-usage.yml?raw';
+
+const repo = 'https://github.com/fajarhide/ai-pr-describer';
+const market = 'https://github.com/marketplace/actions/ai-pull-request-describer';
+
+const providers = `# DeepSeek
+openai-base-url: 'https://api.deepseek.com'
+# Groq
+openai-base-url: 'https://api.groq.com/openai/v1'
+# Ollama on your own host (the key is not checked but cannot be empty)
+openai-base-url: 'http://your-ollama-host:11434/v1'
+openai-api-key: 'ollama'`;
+
+const faqs = [
+  {
+    q: 'Do I need to create GITHUB_TOKEN?',
+    a: 'No. GitHub provides it to every workflow. You only add your model key, such as OPENAI_API_KEY, under Settings, Secrets and variables, Actions.',
+  },
+  {
+    q: 'Does it work with models other than OpenAI?',
+    a: 'Yes. Set openai-base-url to any OpenAI-compatible endpoint. The README has examples for DeepSeek, Groq, GLM and Ollama.',
+  },
+  {
+    q: 'How do I make it update on every push?',
+    a: 'Set auto-update-enabled to true. Otherwise it runs only on pull requests that carry the ai-describe label.',
+  },
+  {
+    q: 'Does it work on pull requests from forks?',
+    a: 'GitHub does not pass secrets to fork pull requests by default, so the run fails with Missing required environment variables. The README suggests running it after a maintainer opens the PR, or pull_request_target with care.',
+  },
+];
+---
+<GuideLayout
+  slug="write-pr-descriptions-from-the-diff"
+  lead="AI PR Describer is a GitHub Action that reads a pull request's diff and writes the description into the PR body. It works with any OpenAI-compatible model, so the key and the provider stay yours."
+  appliesTo="AI PR Describer v1.1.4, MIT"
+  shortAnswer="Add a workflow that runs <code>fajarhide/ai-pr-describer@v1.1.4</code> on pull request events, with <code>contents: write</code> and <code>pull-requests: write</code>, and your model key as a secret. Then add the <code>ai-describe</code> label to a PR, or set <code>auto-update-enabled: true</code> to describe every PR on each push."
+  faqs={faqs}
+  about={{ name: 'AI PR Describer', url: repo }}
+  cta={{
+    title: 'Add it to your repository',
+    text: 'One workflow file and one secret. MIT licensed.',
+    primary: { href: market, label: 'Install from Marketplace' },
+    secondary: { href: repo, label: 'Source on GitHub' },
+  }}
+>
+  <section>
+    <h2>What it writes</h2>
+    <p>The action asks the model for a short list of changes and writes it into the PR body between two HTML comment markers, under a <strong>PR Auto Describe</strong> heading with the time of the last update. Text you wrote outside the markers stays, and a later run replaces only the marked part. If it cannot update the body, it posts a comment instead.</p>
+  </section>
+
+  <section>
+    <h2>Step 1: Add the workflow</h2>
+    <p>Save this as <code>.github/workflows/ai-pr-describer.yml</code>:</p>
+    <pre class="guide-pre"><code>{prdYml.trimEnd()}</code></pre>
+    <p>Then add <code>OPENAI_API_KEY</code>, and <code>OPENAI_MODEL</code> and <code>OPENAI_BASE_URL</code> if you use them, under Settings, Secrets and variables, Actions. <code>GITHUB_TOKEN</code> already exists.</p>
+    <div class="capability-item capability-item--note">
+      <strong>pull_request_target runs with your secrets</strong>
+      <p>The README's workflow uses <code>pull_request_target</code> so pull requests from forks can be described, and it marks that event as one to use with caution. If every PR comes from a branch in your own repository, GitHub's plain <code>pull_request</code> event already gets your secrets.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Step 2: Pick the model</h2>
+    <p><code>openai-model</code> defaults to <code>gpt-3.5-turbo</code>. Point <code>openai-base-url</code> somewhere else to use another provider:</p>
+    <pre class="guide-pre"><code>{providers}</code></pre>
+  </section>
+
+  <section>
+    <h2>Step 3: Choose when it runs</h2>
+    <ul class="guide-list">
+      <li><strong>Label mode (default):</strong> it runs on a PR that has the <code>ai-describe</code> label, including when the label is added.</li>
+      <li><strong>Every push:</strong> set <code>auto-update-enabled: true</code> and it describes every PR and updates the description on each new commit, with no label.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <p><code>max-context-tokens</code> caps the diff, prompt and answer together (32,000 by default), and <code>max-tokens</code> caps the description (2,000). Files past the context budget are cut and marked as truncated, so on a very large PR the description covers only part of the diff.</p>
+    <p>A model writes the text, so read it before you merge. If you want to check the result for vague phrasing, the <a class="guide-link" href="/guides/find-ai-slop-in-commits-and-prs">AI slop guide</a> shows how to run killslop-anything on a PR body.</p>
+  </section>
+</GuideLayout>
