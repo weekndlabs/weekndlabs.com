@@ -2403,6 +2403,9 @@ body.menu-open {
   border-radius: var(--r-lg);
   border: 1px solid var(--line-light);
 }
+.guide-figure--narrow img {
+  max-width: 380px;
+}
 .guide-figure figcaption {
   font-size: 13.5px;
   color: var(--muted-light);

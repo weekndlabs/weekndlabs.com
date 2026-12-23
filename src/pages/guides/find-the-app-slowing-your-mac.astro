@@ -1,0 +1,82 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+const site = 'https://bubo.weekndlabs.com';
+
+const faqs = [
+  {
+    q: 'How is Bubo different from Activity Monitor?',
+    a: 'It reads the same data and writes the answer in one line, such as memory being tight and which app holds it, with a quit button next to that app. Activity Monitor leaves you to read the columns yourself.',
+  },
+  {
+    q: 'Does Bubo quit apps on its own?',
+    a: 'No. It only advises. Every quit is your click, and quitting all heavy apps at once asks for confirmation first.',
+  },
+  {
+    q: 'Does it need my password or a kernel extension?',
+    a: 'No. Power, temperature and fan readings come from Apple frameworks that need no root, and the rest is plain macOS APIs. There is no daemon, so nothing keeps running after you quit Bubo.',
+  },
+  {
+    q: 'Does it work on Intel Macs?',
+    a: 'Yes, with the essentials: CPU, memory, top apps, battery, network and disk. GPU and power rails need Apple Silicon. It runs on macOS 13 Ventura and later.',
+  },
+];
+---
+<GuideLayout
+  slug="find-the-app-slowing-your-mac"
+  lead="A slow Mac is usually one greedy app. Bubo sits in the menu bar, says in one line what is wrong and which app is doing it, and puts a quit button next to that app. This guide installs it and walks through what the panel shows."
+  appliesTo="Bubo 1.5, macOS 13 and later"
+  shortAnswer="Sign in at <a href='https://bubo.weekndlabs.com'>bubo.weekndlabs.com</a>, download the build for your Mac, and drag Bubo to Applications. The first launch is right-click, then Open. When the menu bar dot turns amber or red, click it: the top line names the app and what to do, and the <strong>Top apps</strong> list has a quit button per app."
+  faqs={faqs}
+  about={{ name: 'Bubo', url: site }}
+  image={{ src: '/assets/img/guides/bubo-panel.webp', width: 720, height: 1065, alt: 'The Bubo panel', type: 'image/webp' }}
+  cta={{
+    title: 'Put it in your menu bar',
+    text: 'Free with an account. Apple Silicon and Intel, macOS 13 and later.',
+    primary: { href: `${site}/#install`, label: 'Get Bubo' },
+    secondary: { href: `${site}/releases`, label: 'Releases' },
+  }}
+>
+  <section>
+    <h2>What Bubo shows</h2>
+    <p>A dot in the menu bar that turns amber, then red, as the Mac gets busy. One click opens a panel: a diagnosis line at the top, then CPU, memory and the eight heaviest apps. It is a native binary of two Swift files, with no Electron, no background daemon and no sudo.</p>
+    <figure class="guide-figure guide-figure--narrow">
+      <img src="/assets/img/guides/bubo-panel.webp" width="720" height="1065" loading="lazy" decoding="async" alt="The Bubo 1.5 panel on an M1 with 8 cores. A BUSY, RAM 78% badge, and the line: Memory is tight. Google Chrome is using 1.6 GB. Quit it if you don't need it. Below it CPU at 22% with temperature, fan and the efficiency and performance cores, memory at 6.0 of 8 GB split into app, wired, compressed and cached, and Top apps with Google Chrome highlighted at 128% CPU and 1.6 GB.">
+      <figcaption>The panel as shown on <a href="https://bubo.weekndlabs.com">bubo.weekndlabs.com</a>, with sample figures.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Step 1: Install it</h2>
+    <p>Sign in on the site and pick the build for your Mac: Apple Silicon (M1 to M5) for the full panel, or Intel for the essentials. Open the <code>.dmg</code> and drag Bubo to Applications.</p>
+    <div class="capability-item capability-item--note">
+      <strong>The first launch is right-click, then Open</strong>
+      <p>macOS quarantines anything downloaded from the web. Right-click Bubo in Applications and choose Open once. After that it opens normally.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Step 2: Read the diagnosis line</h2>
+    <p>The top of the panel is one sentence: what is wrong, which app is doing it, and one thing to do about it. It covers memory pressure, an app running away in the background, throttling from heat, and a startup disk close to full. When nothing is wrong it says all healthy.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Quit the heavy app</h2>
+    <p><strong>Top apps</strong> lists the eight heaviest processes, grouped per app, so helper processes count under the app that owns them. Each row has its own quit button. <strong>Optimize</strong> can purge the disk cache or quit every heavy app at once, and asks you to confirm first.</p>
+  </section>
+
+  <section>
+    <h2>Step 4: Read the rest of the panel</h2>
+    <ul class="guide-list">
+      <li><strong>CPU:</strong> overall load, a bar per core in the efficiency and performance rows, temperature, and the fan against its own floor and ceiling. The badge says throttling when it gets hot.</li>
+      <li><strong>Memory:</strong> used against total, split into app, wired, compressed, cached and free. The figures agree with Activity Monitor.</li>
+      <li><strong>Battery, network and disk:</strong> charge as macOS reports it, drain rate, cycles and health, and live throughput for network and disk.</li>
+      <li><strong>GPU and power rails:</strong> on M-series chips only.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <p>Bubo needs macOS 13 or later. On Intel it shows CPU, memory, top apps, battery, network and disk, but not GPU or power rails. It tells you what to quit and never quits anything on its own. Seven days of history and day and week charts are part of Pro.</p>
+  </section>
+</GuideLayout>
