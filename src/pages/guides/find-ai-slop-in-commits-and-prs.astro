@@ -1,26 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { SITE } from '../../../lib/site.js';
+import GuideLayout from '../../layouts/GuideLayout.astro';
 
-const path = '/guides/find-ai-slop-in-commits-and-prs';
-const title = 'Find AI slop in commits, PRs and docs without calling a model';
-const description =
-  'How to catch the phrases that make agent-written commits, PR bodies and docs read as generated, with killslop-anything: one npx command, no model, every finding on a line you can check.';
 const repo = 'https://github.com/fajarhide/killslop-anything';
-
-const article = {
-  '@context': 'https://schema.org',
-  '@type': 'TechArticle',
-  headline: title,
-  description,
-  url: `${SITE.url}${path}`,
-  datePublished: '2026-12-23',
-  dateModified: '2026-12-23',
-  author: { '@type': 'Person', name: SITE.founder.name, url: SITE.founder.url },
-  publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
-  about: { '@type': 'SoftwareApplication', name: 'killslop-anything', url: repo },
-};
-
 
 const findings = `before.txt:1:1 warn commit.generic-subject generic subject "Update"
 before.txt:3:1 warn commit.summary-section summary section "## Summary"
@@ -33,96 +14,99 @@ before.txt:10:6 warn commit.filler-adjectives filler adjective "Enhanced"
 before.txt:12:1 warn commit.empty-section empty section "## Breaking Changes"
 before.txt: score 100 (commit, 9 findings)`;
 
-
 const action = `- uses: actions/checkout@v4
   with:
     ref: \${{ github.event.pull_request.head.sha }}
 - uses: fajarhide/killslop-anything@v0`;
+
+const faqs = [
+  {
+    q: 'Does killslop-anything send my text anywhere?',
+    a: 'No. check, fix, diff and the commit hook run locally and offline, and no command calls a model.',
+  },
+  {
+    q: 'Does it help text pass AI detectors?',
+    a: 'No, and it will not. The rules flag habits that make writing vague, which a reader can check line by line. It does not guess who wrote something.',
+  },
+  {
+    q: 'Will it fail my CI build?',
+    a: 'Not by default. The GitHub Action reports and passes unless you set fail-on to error or score. The CLI exits 1 when a finding is an error or a score is above --max-score.',
+  },
+  {
+    q: 'What do I need to run it?',
+    a: 'Node.js 18.3 or newer. npx killslop-anything runs it with no install, and npm install -g killslop-anything gives you the short killslop command.',
+  },
+];
 ---
-<Base title={`${title} | WeekndLabs`} description={description} path={path}>
-<link slot="head" rel="stylesheet" href="/assets/pages.css">
-<script slot="head" type="application/ld+json" set:html={JSON.stringify(article)} />
-<style>
-  /* An article reads top to bottom, so it opts out of the one-section-per-screen height rule. */
-  .page-hero.article-hero, .section.article { height: auto; min-height: 0; }
-  .page-hero.article-hero { padding-bottom: var(--s-7); }
-  .section.article { padding-top: var(--s-7); }
-  .guide { display: grid; gap: var(--s-8); max-width: 760px; }
-  .guide__part { display: grid; gap: var(--s-4); }
-  .guide p { color: var(--ink); }
-  .guide code, .page-hero code { font-family: var(--font-mono); font-size: 0.9em; }
-  .guide pre { margin: 0; padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-family: var(--font-mono); font-size: 13px; line-height: 1.6; overflow-x: auto; }
-  .guide pre code { font-size: inherit; }
-  .guide figure { margin: var(--s-2) 0; display: grid; gap: var(--s-2); }
-  .guide figure img { display: block; width: 100%; height: auto; border-radius: var(--r-md); }
-  .guide figcaption { color: var(--muted); font-size: var(--t-small); }
-  .guide__meta { color: var(--muted); font-size: var(--t-small); }
-</style>
+<GuideLayout
+  slug="find-ai-slop-in-commits-and-prs"
+  lead="A coding agent writes most of your commit messages and PR bodies now, and readers notice: a subject that says Update, a Summary heading over one line, emoji bullets. This guide shows how to find those lines and fix them before they ship."
+  appliesTo="killslop-anything v0.6.1"
+  shortAnswer="Run <code>npx killslop-anything check --git HEAD</code> on your last commit, or pipe a PR body into <code>check --pack pr -</code>. Each finding names the line, the rule and the phrase. Your agent rewrites only those spans, and <code>killslop diff</code> shows the score drop. Nothing leaves your machine and no model is called."
+  faqs={faqs}
+  about={{ name: 'killslop-anything', url: repo }}
+  image={{ src: '/assets/img/guides/killslop-og.png', width: 1200, height: 630, type: 'image/png', alt: 'A commit message before and after killslop-anything: score 100 with 9 findings, then score 0.' }}
+  cta={{
+    title: 'Try it on your last commit',
+    text: 'npx killslop-anything check --git HEAD. MIT licensed, Node.js 18.3 or newer.',
+    primary: { href: repo, label: 'killslop-anything on GitHub' },
+    secondary: { href: 'https://www.npmjs.com/package/killslop-anything', label: 'npm package' },
+  }}
+>
+  <section>
+    <h2>What counts as slop</h2>
+    <p>Slop here means habits that make text vague, not text an AI wrote. A commit that says "Update" tells the next reader nothing, whoever typed it. killslop-anything has 109 rules in 8 packs: English, Indonesian, Chinese and Japanese prose, commit messages, PR bodies, code comments, and the stock look of generated web pages.</p>
+    <p>It runs offline and never calls a model, so a finding is a rule and a phrase on a line, which you can check yourself.</p>
+  </section>
 
-<section class="hero hero--statement page-hero article-hero" data-enter aria-labelledby="guide-h">
-  <div class="wrap"><div class="hero-text hero__in">
-    <h1 id="guide-h">{title}</h1>
-    <p class="hero__lead">A coding agent writes most of your commit messages and PR bodies now. Readers notice: "This PR introduces a comprehensive...", a Summary heading over one line, emoji bullets. This guide shows how to find those lines and fix them before they ship.</p>
-    <div class="body">
-      <p><strong>Short version.</strong> Run <code>npx killslop-anything check --git HEAD</code> on your last commit, or <code>check --pack pr</code> on a PR body. Each finding names the line, the rule and the phrase. Your agent rewrites only those spans, and <code>killslop diff</code> shows the score drop.</p>
-      <p class="guide__meta">Updated 23 December 2026, killslop-anything v0.6.1.</p>
-      <a class="btn btn--primary" href={repo}>killslop-anything on GitHub</a>
-    </div>
-  </div></div>
-</section>
-
-<section class="section article" aria-label="Guide">
-  <div class="wrap">
-    <div class="guide">
-      <section class="guide__part" aria-labelledby="what-h">
-        <h2 id="what-h">What counts as slop</h2>
-        <p>Slop here means habits that make text vague, not text an AI wrote. A commit that says "Update" tells the next reader nothing, whoever typed it. killslop-anything has 109 rules in 8 packs: English, Indonesian, Chinese and Japanese prose, commit messages, PR bodies, code comments, and the stock look of generated web pages.</p>
-        <p>It runs offline and never calls a model, so a finding is a rule and a phrase on a line, which you can check yourself. It does not guess who wrote something, and it will not help text pass an AI detector.</p>
-      </section>
-      <section class="guide__part" aria-labelledby="commit-h">
-        <h2 id="commit-h">Check a commit message</h2>
-        <p>On the left, a commit body an agent might write. On the right, the rewrite, which says why the change was needed and gives the exact bounds.</p>
-        <figure>
-          <img src="/assets/img/guides/killslop-commit.webp" width="1600" height="1051" loading="lazy" decoding="async" alt="Commit message before and after. Before, score 100 with 9 findings: the subject Update, a Summary heading, This PR introduces a comprehensive retry mechanism, a Key Changes heading, emoji bullets, Enhanced, and an empty Breaking Changes section. After, score 0: Add retry with jitter to the payment client, with the reason and the retry bounds. killslop diff prints score 100 to 0, 9 findings fixed.">
-          <figcaption>The commit example from the killslop-anything repo, <code>showcase/commit/1</code>.</figcaption>
-        </figure>
-        <p>The same check in a terminal. The score runs from 0 (clean) to 100, and every finding here is a warn, which reports and does not fail the run.</p>
-        <pre><code>$ npx killslop-anything check --pack commit before.txt
+  <section>
+    <h2>Step 1: Check a commit message</h2>
+    <p>On the left, a commit body an agent might write. On the right, the rewrite, which says why the change was needed and gives the exact bounds.</p>
+    <figure class="guide-figure">
+      <img src="/assets/img/guides/killslop-commit.webp" width="1600" height="1051" loading="lazy" decoding="async" alt="Commit message before and after. Before, score 100 with 9 findings: the subject Update, a Summary heading, This PR introduces a comprehensive retry mechanism, a Key Changes heading, emoji bullets, Enhanced, and an empty Breaking Changes section. After, score 0: Add retry with jitter to the payment client, with the reason and the retry bounds. killslop diff prints score 100 to 0, 9 findings fixed.">
+      <figcaption>The commit example from the killslop-anything repo, <code>showcase/commit/1</code>.</figcaption>
+    </figure>
+    <p>The same check in a terminal. The score runs from 0 (clean) to 100, and every finding here is a warn, which reports and does not fail the run.</p>
+    <pre class="guide-pre"><code>$ npx killslop-anything check --pack commit before.txt
 {findings}
 
 $ npx killslop-anything diff --pack commit before.txt after.txt
 score 100 -&gt; 0 (9 findings fixed)</code></pre>
-        <p>For the commit you just made, skip the file: <code>npx killslop-anything check --git HEAD</code>. To be warned on every commit, <code>killslop hook install</code> adds a commit-msg hook, and <code>--block</code> makes it refuse a commit with an error-level finding.</p>
-      </section>
-      <section class="guide__part" aria-labelledby="pr-h">
-        <h2 id="pr-h">Check a PR body</h2>
-        <p>The PR pack looks for the same habits at PR length: a Summary heading, a body that restates the diff, emoji bullets, empty sections, plus the stock AI words and dashes from the English prose pack. Pipe the body in with the GitHub CLI:</p>
-        <pre><code>gh pr view 12 --json body -q .body | npx killslop-anything check --pack pr -</code></pre>
-        <figure>
-          <img src="/assets/img/guides/killslop-pr.webp" width="1600" height="1061" loading="lazy" decoding="async" alt="PR body before and after. Before, score 100 with 13 findings, including a Summary heading, This PR introduces, comprehensive, an em dash, utilizing, robust, should hopefully, a Key Changes heading, emoji bullets, seamlessly and an empty Breaking Changes section. After, score 0: what the change preloads, the batch size and timeout, the fallback, and how it was tested. killslop diff prints score 100 to 0, 13 findings fixed.">
-          <figcaption>The PR example from the same repo, <code>showcase/pr/1</code>.</figcaption>
-        </figure>
-        <p>Use <code>--pack pr</code> and not <code>--pack commit</code> for a PR body. The commit pack treats line 1 as a git subject line.</p>
-      </section>
-      <section class="guide__part" aria-labelledby="fix-h">
-        <h2 id="fix-h">Let your agent do the rewrite</h2>
-        <p><code>killslop fix --write</code> applies the safe mechanical fixes, such as dashes, "utilize" and "in order to". Phrasing and structure are left to the coding agent you already use. Install the skill with <code>npx skills add fajarhide/killslop-anything</code>, then ask in plain words:</p>
-        <pre><code>Clean up my last commit message without rewriting git history
+    <p>For the commit you just made, skip the file: <code>npx killslop-anything check --git HEAD</code>. To be warned on every commit, <code>killslop hook install</code> adds a commit-msg hook, and <code>--block</code> makes it refuse a commit with an error-level finding.</p>
+  </section>
+
+  <section>
+    <h2>Step 2: Check a PR body</h2>
+    <p>The PR pack looks for the same habits at PR length: a Summary heading, a body that restates the diff, emoji bullets, empty sections, plus the stock AI words and dashes from the English prose pack. Pipe the body in with the GitHub CLI:</p>
+    <pre class="guide-pre"><code>gh pr view 12 --json body -q .body | npx killslop-anything check --pack pr -</code></pre>
+    <figure class="guide-figure">
+      <img src="/assets/img/guides/killslop-pr.webp" width="1600" height="1061" loading="lazy" decoding="async" alt="PR body before and after. Before, score 100 with 13 findings, including a Summary heading, This PR introduces, comprehensive, an em dash, utilizing, robust, should hopefully, a Key Changes heading, emoji bullets, seamlessly and an empty Breaking Changes section. After, score 0: what the change preloads, the batch size and timeout, the fallback, and how it was tested. killslop diff prints score 100 to 0, 13 findings fixed.">
+      <figcaption>The PR example from the same repo, <code>showcase/pr/1</code>.</figcaption>
+    </figure>
+    <p>Use <code>--pack pr</code> and not <code>--pack commit</code> for a PR body. The commit pack treats line 1 as a git subject line.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Let your agent do the rewrite</h2>
+    <p><code>killslop fix --write</code> applies the safe mechanical fixes, such as dashes, "utilize" and "in order to". Phrasing and structure are left to the coding agent you already use. Install the skill with <code>npx skills add fajarhide/killslop-anything</code>, then ask in plain words:</p>
+    <pre class="guide-pre"><code>Clean up my last commit message without rewriting git history
 Check the body of PR #12 with --pack pr and tighten what it flags</code></pre>
-        <p>The agent rewrites only the flagged spans. Code, URLs and quotes stay byte for byte. It runs the check again until no errors are left, and it leaves the amend to you.</p>
-      </section>
-      <section class="guide__part" aria-labelledby="ci-h">
-        <h2 id="ci-h">Run it on every pull request</h2>
-        <p>The GitHub Action checks the PR body and only the lines the PR adds, so old files do not drown the review. By default it reports and passes. Set <code>fail-on: error</code> or <code>fail-on: score</code> when you want it to block.</p>
-        <pre><code>{action}</code></pre>
-        <p>The triggering event is <code>pull_request</code>. The action never needs <code>pull_request_target</code>, and on a fork the read-only token still gets annotations and the job summary.</p>
-      </section>
-      <section class="guide__part" aria-labelledby="trust-h">
-        <h2 id="trust-h">Why it does not flag your own writing</h2>
-        <p>Flagging good writing is worse than missing a tell, so a rule that hits real human text gets narrower. Each pack is tested against writing from before 2022: human commits, prose, official Chinese and Japanese docs, and source files from 15 open-source projects. That corpus must produce zero errors or warnings.</p>
-        <p>The UI pack is held to the same bar on stock templates. Plain Bootstrap, Tailwind, Flowbite and shadcn/ui pages score 0. A page is only flagged when four or more of the generated-page tells show up together.</p>
-      </section>
+    <p>The agent rewrites only the flagged spans. Code, URLs and quotes stay byte for byte. It runs the check again until no errors are left, and it leaves the amend to you.</p>
+  </section>
+
+  <section>
+    <h2>Step 4: Run it on every pull request</h2>
+    <p>The GitHub Action checks the PR body and only the lines the PR adds, so old files do not drown the review. By default it reports and passes. Set <code>fail-on: error</code> or <code>fail-on: score</code> when you want it to block.</p>
+    <pre class="guide-pre"><code>{action}</code></pre>
+    <p>The triggering event is <code>pull_request</code>. The action never needs <code>pull_request_target</code>, and on a fork the read-only token still gets annotations and the job summary.</p>
+  </section>
+
+  <section>
+    <h2>Why it does not flag your own writing</h2>
+    <p>Flagging good writing is worse than missing a tell, so a rule that hits real human text gets narrower. Each pack is tested against writing from before 2022: human commits, prose, official Chinese and Japanese docs, and source files from 15 open-source projects. That corpus must produce zero errors or warnings.</p>
+    <div class="capability-item capability-item--note">
+      <strong>Templates pass</strong>
+      <p>The UI pack is held to the same bar. Plain Bootstrap, Tailwind, Flowbite and shadcn/ui pages score 0. A page is only flagged when four or more of the generated-page tells show up together.</p>
     </div>
-  </div>
-</section>
-</Base>
+  </section>
+</GuideLayout>

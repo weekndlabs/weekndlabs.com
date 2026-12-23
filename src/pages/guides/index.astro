@@ -1,0 +1,52 @@
+---
+import SiteShell from '../../layouts/SiteShell.astro';
+import { SITE } from '../../../lib/site.js';
+import { GUIDES, guidePath } from '../../../lib/guides.js';
+
+const path = '/guides';
+const title = `Guides for AI coding agents | ${SITE.name}`;
+const description = 'Step-by-step guides for AI coding agents: keep keys out of prompts, catch AI slop in commits and PRs, and run the open-source WeekndLabs stack.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Guides',
+    url: `${SITE.url}${path}`,
+    description,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}${guidePath(g.slug)}`, name: g.title })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}${path}` },
+    ],
+  },
+];
+---
+<SiteShell title={title} description={description} path={path} jsonLd={jsonLd}>
+  <section class="guide-hero" aria-labelledby="guides-h">
+    <div class="wrap guide-container">
+      <nav class="guide-crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>/</span><span>Guides</span>
+      </nav>
+      <h1 id="guides-h">Guides</h1>
+      <p class="guide-lead">Short, tested walkthroughs for working with AI coding agents. Each one says what to run, what you should see, and where the tool stops.</p>
+    </div>
+  </section>
+
+  <section class="band band--white">
+    <div class="wrap guide-container">
+      <ul class="guide-index">
+        {GUIDES.map((g) => (
+          <li><a href={guidePath(g.slug)}><strong>{g.title}</strong><span>{g.description}</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</SiteShell>
