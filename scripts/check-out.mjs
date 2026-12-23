@@ -8,7 +8,7 @@ const fail = [];
 
 // Every path weekndlabs.com served before the move, as the file the server maps it to.
 const PATHS = [
-  'index.html', 'guides/prevent-agent-secret-leaks.html', 'about.html', 'philosophy.html', 'privacy-policy.html', 'terms-of-service.html', '404.html',
+  'index.html', 'guides/prevent-agent-secret-leaks.html', 'guides/find-ai-slop-in-commits-and-prs.html', 'about.html', 'philosophy.html', 'privacy-policy.html', 'terms-of-service.html', '404.html',
   'opengraph-image', 'llms.txt', 'robots.txt', 'sitemap.xml', 'manifest.webmanifest',
   'icon.png', 'apple-icon.png', 'favicon.ico', 'logo.svg', 'logo.png', 'v1mr6wtmmvtzehhxezjvbx28ft3832ew.txt',
 ];
@@ -39,7 +39,7 @@ for (const file of walk(OUT).filter((f) => /\.(html|txt|xml|js|css|json|webmanif
 }
 
 const sitemap = existsSync(join(OUT, 'sitemap.xml')) ? readFileSync(join(OUT, 'sitemap.xml'), 'utf8') : '';
-for (const page of ['/', '/guides/prevent-agent-secret-leaks', '/about', '/philosophy', '/privacy-policy', '/terms-of-service']) {
+for (const page of ['/', '/guides/prevent-agent-secret-leaks', '/guides/find-ai-slop-in-commits-and-prs', '/about', '/philosophy', '/privacy-policy', '/terms-of-service']) {
   if (!sitemap.includes(`<loc>https://weekndlabs.com${page}</loc>`)) fail.push(`sitemap.xml does not list ${page}`);
 }
 
@@ -47,4 +47,4 @@ if (fail.length) {
   console.error(fail.map((f) => `FAIL ${f}`).join('\n'));
   process.exit(1);
 }
-console.log(`out/ ok: ${PATHS.length} paths, no /_astro, no markers, sitemap lists 6 pages`);
+console.log(`out/ ok: ${PATHS.length} paths, no /_astro, no markers, sitemap lists 7 pages`);
