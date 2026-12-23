@@ -1,0 +1,83 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+const site = 'https://fifin.id';
+
+const faqs = [
+  {
+    q: 'Is Fifin in English?',
+    a: 'No. Fifin is built for people in Indonesia and works in Indonesian, with amounts in rupiah.',
+  },
+  {
+    q: 'Do I have to record every expense?',
+    a: 'No. The check-up needs six answers. After that you can chat, snap a receipt or skip a month, and nothing breaks or turns red.',
+  },
+  {
+    q: 'Does Fifin keep my receipt photos?',
+    a: 'No. It reads the total from the photo and you confirm the amount. Only the amount you approve is saved, not the photo.',
+  },
+  {
+    q: 'Is the free plan enough?',
+    a: 'The free plan gives 25 replies a month, counted per Fifin answer, including receipt reading. The check-up, goal plans, receipts and history stay free. Pro removes the limit and adds a balance sheet.',
+  },
+];
+---
+<GuideLayout
+  slug="check-your-financial-health-in-two-minutes"
+  lead="Fifin is a personal finance assistant for people in Indonesia. You answer six short questions and get a health score built from three ratios, with one step to take this week. This guide walks through the check-up and what the score means."
+  appliesTo="Fifin at fifin.id, in Indonesian, checked 23 December 2026"
+  shortAnswer="Sign up free at <a href='https://fifin.id'>fifin.id</a> (no credit card) and answer the six check-up questions, one per screen. Fifin scores you out of 100 from your emergency fund, your installment load and the share of income you can save, then gives one next step. Redo it whenever your numbers change."
+  faqs={faqs}
+  about={{ name: 'Fifin', url: site }}
+  image={{ src: '/assets/img/guides/fifin-score.webp', width: 800, height: 716, alt: 'A Fifin health score card', type: 'image/webp' }}
+  cta={{
+    title: 'Take the check-up',
+    text: 'Six questions, about two minutes, no credit card.',
+    primary: { href: site, label: 'Start on fifin.id' },
+    secondary: { href: `${site}/cara-pakai`, label: 'How it works (Indonesian)' },
+  }}
+>
+  <section>
+    <h2>Who it is for</h2>
+    <p>People who have tried budgeting apps and stopped because the app wanted daily logging. Fifin has no streaks and no daily task. The interface and the replies are in Indonesian.</p>
+  </section>
+
+  <section>
+    <h2>Step 1: Answer the six questions</h2>
+    <p>One question per screen, and amounts can be stepped up with buttons instead of typed. If you stop halfway, your answers are saved. Answering again later replaces the old numbers rather than piling up a history.</p>
+  </section>
+
+  <section>
+    <h2>Step 2: Read the score</h2>
+    <p>The score is out of 100 and comes from three ratios, with thresholds from the Qualified Wealth Planner (QWP) framework:</p>
+    <ul class="guide-list">
+      <li><strong>Emergency fund (35 points):</strong> how many months of spending your savings cover. The target depends on how many people you support.</li>
+      <li><strong>Installment load (30 points):</strong> monthly debt payments against income. The safe limit is 35%.</li>
+      <li><strong>Savings rate (35 points):</strong> what is left to save each month. The minimum is 10%.</li>
+    </ul>
+    <figure class="guide-figure guide-figure--narrow">
+      <img src="/assets/img/guides/fifin-score.webp" width="800" height="716" loading="lazy" decoding="async" alt="A Fifin score card in Indonesian: Skor kesehatan 53 of 100, Ada satu yang bolong. Dana darurat 0.6 months, needs work, ideally 12 months, 5 of 35 points. Beban cicilan 17%, safe, limit 35%, 25 of 30 points. Sisa yang bisa ditabung 8%, worth a look, minimum 10%, 23 of 35 points. Example: single parent, income Rp 6 million, two children.">
+      <figcaption>The sample card on <a href="https://fifin.id">fifin.id</a>: a single parent earning Rp 6 million with two children.</figcaption>
+    </figure>
+    <p>One red ratio outweighs a good total. In the sample, 53 points come with the label "one gap" because the emergency fund covers 0.6 months, and Fifin will not call that healthy.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Ask about your money</h2>
+    <p>Type anything about your money, however messy. Numbers you mention are saved to your finance page once you confirm them. Every reply comes with options you can tap, and one of them is always <strong>Cukup dulu</strong> ("that's enough for now"), which closes the chat and sums up what was recorded.</p>
+    <figure class="guide-figure guide-figure--narrow">
+      <img src="/assets/img/guides/fifin-chat.webp" width="800" height="750" loading="lazy" decoding="async" alt="A Fifin chat in Indonesian. Fifin says the emergency fund covers 0.6 months and 12 is ideal. The user replies Kelamaan dong (that takes too long). Fifin answers that the habit comes first, not the amount, and to set aside any amount this week. Tap options: Aku harus nabung berapa?, Susah nyisihin uang, Cukup dulu.">
+      <figcaption>A reply with tap options, from the same page.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Step 4: Receipts and the 48-hour wait</h2>
+    <p>Tap the plus in the chat box and photograph a receipt. Fifin reads the total and shows a confirmation card, so you can correct the amount and pick a category before it is saved. On the <strong>Tunda beli</strong> (delay a purchase) page, write down something you want and wait 48 hours. Meanwhile Fifin shows its price as a share of your emergency fund.</p>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <p>Fifin gives general financial education. It does not recommend specific investment, insurance or banking products. The free plan has 25 replies a month. Pro costs Rp45,000 a month, Rp99,000 for 3 months or Rp329,000 for 12 months, paid once by QRIS with no automatic renewal. If you do not renew you return to the free plan and keep your data.</p>
+  </section>
+</GuideLayout>
