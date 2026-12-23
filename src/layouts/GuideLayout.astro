@@ -1,0 +1,132 @@
+---
+// A how-to guide: dark hero, short answer, the steps (default slot), questions,
+// related guides and a closing call to action. Title, description and dates
+// come from lib/guides.js so the index, footer, llms.txt and this page agree.
+import SiteShell from './SiteShell.astro';
+import { SITE } from '../../lib/site.js';
+import { GUIDES, guidePath } from '../../lib/guides.js';
+
+interface Link { href: string; label: string }
+interface Props {
+  slug: string;
+  lead: string;
+  appliesTo?: string;
+  shortAnswer: string; // trusted HTML written in the page file
+  faqs?: { q: string; a: string }[]; // plain text, also emitted as FAQPage
+  cta: { title: string; text: string; primary: Link; secondary?: Link };
+  image?: { src: string; width: number; height: number; alt: string; type: string };
+  about?: { name: string; url: string };
+}
+const { slug, lead, appliesTo, shortAnswer, faqs = [], cta, image, about } = Astro.props;
+
+const guide = GUIDES.find((g) => g.slug === slug);
+if (!guide) throw new Error(`${slug} is not in lib/guides.js`);
+const path = guidePath(slug);
+const url = `${SITE.url}${path}`;
+const related = GUIDES.filter((g) => g.slug !== slug).slice(0, 3);
+const fmt = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const external = (href: string) => /^https?:/.test(href);
+
+const jsonLd: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: guide.title,
+    description: guide.description,
+    url,
+    mainEntityOfPage: url,
+    image: `${SITE.url}${image?.src ?? '/opengraph-image'}`,
+    datePublished: guide.published,
+    dateModified: guide.modified,
+    author: { '@type': 'Person', name: SITE.founder.name, url: SITE.founder.url },
+    publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: `${SITE.url}/logo.png` },
+    ...(about ? { about: { '@type': 'SoftwareApplication', name: about.name, url: about.url } } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE.url}/guides` },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: url },
+    ],
+  },
+  ...(faqs.length
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqs.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      }]
+    : []),
+];
+---
+<SiteShell
+  title={`${guide.title} | ${SITE.name}`}
+  description={guide.description}
+  path={path}
+  ogType="article"
+  image={image}
+  jsonLd={jsonLd}
+  published={guide.published}
+  modified={guide.modified}
+>
+  <section class="guide-hero" aria-labelledby="guide-h">
+    <div class="wrap guide-container">
+      <nav class="guide-crumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>/</span><a href="/guides">Guides</a>
+      </nav>
+      <h1 id="guide-h">{guide.title}</h1>
+      <p class="guide-lead">{lead}</p>
+      <div class="guide-meta">
+        <span>Updated {fmt(guide.modified)}</span>
+        <span>By <a href={SITE.founder.url}>{SITE.founder.name}</a></span>
+        {appliesTo && <span>{appliesTo}</span>}
+      </div>
+    </div>
+  </section>
+
+  <section class="band band--white">
+    <div class="wrap guide-container">
+      <div class="guide-tldr">
+        <h2>Short answer</h2>
+        <p set:html={shortAnswer} />
+      </div>
+
+      <article class="guide-body">
+        <slot />
+
+        {faqs.length > 0 && (
+          <section class="guide-faq" aria-labelledby="faq-h">
+            <h2 id="faq-h">Common questions</h2>
+            {faqs.map(({ q, a }) => (
+              <div class="guide-faq__item">
+                <h3>{q}</h3>
+                <p>{a}</p>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section aria-labelledby="related-h">
+            <h2 id="related-h">Related guides</h2>
+            <ul class="guide-list">
+              {related.map((g) => <li><a class="guide-link" href={guidePath(g.slug)}>{g.title}</a></li>)}
+            </ul>
+          </section>
+        )}
+      </article>
+
+      <div class="guide-cta">
+        <div>
+          <h2>{cta.title}</h2>
+          <p>{cta.text}</p>
+        </div>
+        <div class="guide-cta-actions">
+          <a class="btn btn--primary" href={cta.primary.href} {...(external(cta.primary.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{cta.primary.label}</a>
+          {cta.secondary && <a class="btn btn--secondary-dark" href={cta.secondary.href} {...(external(cta.secondary.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{cta.secondary.label}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteShell>

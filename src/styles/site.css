@@ -2358,3 +2358,77 @@ body.menu-open {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* GitHub mark for pages that cannot inline the path: the icon file as a mask, so it takes the link colour */
+.nav-gh-mark {
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: url('/assets/icons/github.svg') center / contain no-repeat;
+  mask: url('/assets/icons/github.svg') center / contain no-repeat;
+}
+
+/* Guides: questions, figures */
+/* a long code line must scroll inside its pre, not widen the whole column */
+.guide-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+.guide-faq {
+  display: grid;
+  gap: 18px;
+}
+.guide-faq h2 {
+  margin-bottom: 0;
+}
+.guide-faq__item h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink-light);
+  margin-bottom: 6px;
+}
+.guide-faq__item p {
+  font-size: 16px;
+  line-height: 1.68;
+  color: var(--muted-light);
+}
+.guide-figure {
+  margin: 18px 0;
+  display: grid;
+  gap: 8px;
+}
+.guide-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-light);
+}
+.guide-figure figcaption {
+  font-size: 13.5px;
+  color: var(--muted-light);
+}
+.guide-index {
+  display: grid;
+  gap: 16px;
+}
+.guide-index a {
+  display: grid;
+  gap: 6px;
+  padding: 20px 22px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line-light);
+  background: #fff;
+}
+.guide-index a:hover {
+  border-color: var(--accent-border);
+}
+.guide-index strong {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-light);
+}
+.guide-index span {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted-light);
+}
