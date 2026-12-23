@@ -21,20 +21,6 @@ const article = {
   about: { '@type': 'SoftwareApplication', name: 'killslop-anything', url: repo },
 };
 
-const before = `Update
-
-## Summary
-
-This PR introduces a comprehensive retry mechanism for the payment client.
-
-## Key Changes
-
-- ✅ Added retries
-- 🚀 Enhanced reliability
-
-## Breaking Changes
-
-None`;
 
 const findings = `before.txt:1:1 warn commit.generic-subject generic subject "Update"
 before.txt:3:1 warn commit.summary-section summary section "## Summary"
@@ -47,10 +33,6 @@ before.txt:10:6 warn commit.filler-adjectives filler adjective "Enhanced"
 before.txt:12:1 warn commit.empty-section empty section "## Breaking Changes"
 before.txt: score 100 (commit, 9 findings)`;
 
-const after = `Add retry with jitter to the payment client
-
-Workers retried at the same moment after a provider outage and hit it
-together. Wait 1 to 3 s, doubling after each attempt, up to 5 tries.`;
 
 const action = `- uses: actions/checkout@v4
   with:
@@ -66,6 +48,9 @@ const action = `- uses: actions/checkout@v4
   .guide code, .page-hero code { font-family: var(--font-mono); font-size: 0.9em; }
   .guide pre { margin: 0; padding: var(--s-4) var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); font-family: var(--font-mono); font-size: 13px; line-height: 1.6; overflow-x: auto; }
   .guide pre code { font-size: inherit; }
+  .guide figure { margin: var(--s-2) 0; display: grid; gap: var(--s-2); }
+  .guide figure img { display: block; width: 100%; height: auto; border-radius: var(--r-md); }
+  .guide figcaption { color: var(--muted); font-size: var(--t-small); }
   .guide__meta { color: var(--muted); font-size: var(--t-small); }
 </style>
 
@@ -95,27 +80,32 @@ const action = `- uses: actions/checkout@v4
   <div class="wrap">
     <div class="guide">
       <h2 id="commit-h">Check a commit message</h2>
-      <p>Here is a commit body an agent might write:</p>
-      <pre ><code>{before}</code></pre>
-      <p>Checked with the commit pack:</p>
-      <pre ><code>$ npx killslop-anything check --pack commit before.txt
-{findings}</code></pre>
-      <p>The score runs from 0 (clean) to 100. Every finding is a warn, which reports and does not fail the run. Here is the rewrite, which says why the change was needed and gives the exact bounds:</p>
-      <pre ><code>{after}</code></pre>
-      <pre ><code>$ npx killslop-anything diff --pack commit before.txt after.txt
-...
+      <p>On the left, a commit body an agent might write. On the right, the rewrite, which says why the change was needed and gives the exact bounds.</p>
+      <figure>
+        <img src="/assets/img/guides/killslop-commit.webp" width="1600" height="1051" loading="lazy" decoding="async" alt="Commit message before and after. Before, score 100 with 9 findings: the subject Update, a Summary heading, This PR introduces a comprehensive retry mechanism, a Key Changes heading, emoji bullets, Enhanced, and an empty Breaking Changes section. After, score 0: Add retry with jitter to the payment client, with the reason and the retry bounds. killslop diff prints score 100 to 0, 9 findings fixed.">
+        <figcaption>The commit example from the killslop-anything repo, <code>showcase/commit/1</code>.</figcaption>
+      </figure>
+      <p>The same check in a terminal. The score runs from 0 (clean) to 100, and every finding here is a warn, which reports and does not fail the run.</p>
+      <pre><code>$ npx killslop-anything check --pack commit before.txt
+{findings}
+
+$ npx killslop-anything diff --pack commit before.txt after.txt
 score 100 -&gt; 0 (9 findings fixed)</code></pre>
       <p>For the commit you just made, skip the file: <code>npx killslop-anything check --git HEAD</code>. To be warned on every commit, <code>killslop hook install</code> adds a commit-msg hook, and <code>--block</code> makes it refuse a commit with an error-level finding.</p>
     </div>
   </div>
 </section>
 
-<section class="section" aria-labelledby="pr-h">
+<section class="section" style="--h: 2" aria-labelledby="pr-h">
   <div class="wrap">
     <div class="guide">
       <h2 id="pr-h">Check a PR body</h2>
       <p>The PR pack looks for the same habits at PR length: a Summary heading, a body that restates the diff, emoji bullets, empty sections, plus the stock AI words and dashes from the English prose pack. Pipe the body in with the GitHub CLI:</p>
-      <pre ><code>gh pr view 12 --json body -q .body | npx killslop-anything check --pack pr -</code></pre>
+      <pre><code>gh pr view 12 --json body -q .body | npx killslop-anything check --pack pr -</code></pre>
+      <figure>
+        <img src="/assets/img/guides/killslop-pr.webp" width="1600" height="1061" loading="lazy" decoding="async" alt="PR body before and after. Before, score 100 with 13 findings, including a Summary heading, This PR introduces, comprehensive, an em dash, utilizing, robust, should hopefully, a Key Changes heading, emoji bullets, seamlessly and an empty Breaking Changes section. After, score 0: what the change preloads, the batch size and timeout, the fallback, and how it was tested. killslop diff prints score 100 to 0, 13 findings fixed.">
+        <figcaption>The PR example from the same repo, <code>showcase/pr/1</code>.</figcaption>
+      </figure>
       <p>Use <code>--pack pr</code> and not <code>--pack commit</code> for a PR body. The commit pack treats line 1 as a git subject line.</p>
     </div>
   </div>
@@ -126,7 +116,7 @@ score 100 -&gt; 0 (9 findings fixed)</code></pre>
     <div class="guide">
       <h2 id="fix-h">Let your agent do the rewrite</h2>
       <p><code>killslop fix --write</code> applies the safe mechanical fixes, such as dashes, "utilize" and "in order to". Phrasing and structure are left to the coding agent you already use. Install the skill with <code>npx skills add fajarhide/killslop-anything</code>, then ask in plain words:</p>
-      <pre ><code>Clean up my last commit message without rewriting git history
+      <pre><code>Clean up my last commit message without rewriting git history
 Check the body of PR #12 with --pack pr and tighten what it flags</code></pre>
       <p>The agent rewrites only the flagged spans. Code, URLs and quotes stay byte for byte. It runs the check again until no errors are left, and it leaves the amend to you.</p>
     </div>
@@ -138,7 +128,7 @@ Check the body of PR #12 with --pack pr and tighten what it flags</code></pre>
     <div class="guide">
       <h2 id="ci-h">Run it on every pull request</h2>
       <p>The GitHub Action checks the PR body and only the lines the PR adds, so old files do not drown the review. By default it reports and passes. Set <code>fail-on: error</code> or <code>fail-on: score</code> when you want it to block.</p>
-      <pre ><code>{action}</code></pre>
+      <pre><code>{action}</code></pre>
       <p>The triggering event is <code>pull_request</code>. The action never needs <code>pull_request_target</code>, and on a fork the read-only token still gets annotations and the job summary.</p>
     </div>
   </div>
