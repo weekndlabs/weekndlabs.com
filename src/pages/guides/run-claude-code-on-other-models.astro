@@ -1,0 +1,86 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+const repo = 'https://github.com/fajarhide/heimsense';
+
+const install = `curl -fsSL https://raw.githubusercontent.com/fajarhide/heimsense/main/scripts/install.sh | bash
+heimsense setup   # asks for your provider key and configures the Claude Code CLI
+heimsense run     # starts the adapter`;
+
+const env = `# ~/.heimsense/.env
+ANTHROPIC_BASE_URL=https://api.deepseek.com/v1
+ANTHROPIC_API_KEY=YOUR_API_KEY
+ANTHROPIC_CUSTOM_MODEL_OPTION=YOUR_MODEL_NAME
+LISTEN_ADDR=:8080`;
+
+const health = `$ curl http://localhost:8080/health
+{"status":"ok"}`;
+
+const faqs = [
+  {
+    q: 'Do I need Python or Node.js for Heimsense?',
+    a: 'No. It ships as one Go binary, with no Python, no Node.js and no database.',
+  },
+  {
+    q: 'Can Claude Code background calls use a cheaper model?',
+    a: 'Yes. Set MODEL_MAP_HAIKU, MODEL_MAP_SONNET and MODEL_MAP_OPUS. Any that are empty fall back to ANTHROPIC_CUSTOM_MODEL_OPTION.',
+  },
+  {
+    q: 'I edited ~/.heimsense/.env and nothing changed. Why?',
+    a: 'Run heimsense sync. It copies the change into the Claude Code configuration.',
+  },
+  {
+    q: 'Can I keep prompts on my own servers?',
+    a: 'Yes. Point ANTHROPIC_BASE_URL at an OpenAI-compatible server you run, such as Ollama, LM Studio, vLLM or LocalAI.',
+  },
+];
+---
+<GuideLayout
+  slug="run-claude-code-on-other-models"
+  lead="Claude Code speaks the Anthropic API. Heimsense is a small adapter that takes those requests and sends them to any OpenAI-compatible endpoint, so you can run Claude Code against the provider or local model you choose to pay for."
+  appliesTo="Heimsense v0.1.3, MIT"
+  shortAnswer="Install Heimsense, run <code>heimsense setup</code> with your provider's base URL and key, then <code>heimsense run</code>. In a new terminal start <code>claude</code>, open <code>/model</code> and pick <strong>Heimsense Custom Model</strong>. <code>curl localhost:8080/health</code> should answer <code>{&quot;status&quot;:&quot;ok&quot;}</code>."
+  faqs={faqs}
+  about={{ name: 'Heimsense', url: repo }}
+  cta={{
+    title: 'Point Claude Code at your own model',
+    text: 'One Go binary, MIT licensed. Works with any endpoint that follows the OpenAI API.',
+    primary: { href: repo, label: 'Heimsense on GitHub' },
+    secondary: { href: `${repo}/releases`, label: 'Releases' },
+  }}
+>
+  <section>
+    <h2>What Heimsense does</h2>
+    <p>It listens for Claude Code's <code>/v1/messages</code> requests and translates them to <code>/v1/chat/completions</code> on the provider you set, including streaming and tool calls. It retries 5xx errors with backoff. The README lists OpenAI, DeepSeek, Groq, Together AI, Mistral, xAI, OpenRouter and Fireworks AI in the cloud, and Ollama, LM Studio, vLLM and LocalAI locally.</p>
+  </section>
+
+  <section>
+    <h2>Step 1: Install and run setup</h2>
+    <pre class="guide-pre"><code>{install}</code></pre>
+    <p>The script installs the binary into <code>~/.local/bin/</code>. Prebuilt binaries are also on the releases page, and <code>make build</code> builds from source. To run it in a container instead:</p>
+    <pre class="guide-pre"><code>docker run -d --name heimsense -p 8080:8080 -v $(pwd)/.env:/.env ghcr.io/fajarhide/heimsense:latest</code></pre>
+  </section>
+
+  <section>
+    <h2>Step 2: Set the provider</h2>
+    <p>Setup writes <code>~/.heimsense/.env</code>. The variable names keep the Anthropic prefix because Claude Code reads them, but the values point at your provider:</p>
+    <pre class="guide-pre"><code>{env}</code></pre>
+    <p>The example file in the repo also lists base URLs for Groq (<code>https://api.groq.com/openai/v1</code>), OpenRouter (<code>https://openrouter.ai/api/v1</code>) and a local Ollama (<code>http://localhost:11434/v1</code>). After editing the file by hand, run <code>heimsense sync</code>.</p>
+    <p>Claude Code also makes background calls under the Haiku, Sonnet and Opus names. <code>MODEL_MAP_HAIKU</code>, <code>MODEL_MAP_SONNET</code> and <code>MODEL_MAP_OPUS</code> send each to a model you pick, for example a cheaper one for Haiku.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Start Claude Code and check it answers</h2>
+    <p>With <code>heimsense run</code> going, open a new terminal, start <code>claude</code>, run <code>/model</code> and select <strong>Heimsense Custom Model</strong>. To check the adapter itself:</p>
+    <pre class="guide-pre"><code>{health}</code></pre>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <div class="capability-item capability-item--note">
+      <strong>One provider per setup</strong>
+      <p>Heimsense sends everything to the one base URL in its config, and that upstream must follow the OpenAI API.</p>
+    </div>
+    <p>How well Claude Code works depends on the model behind it: tool calls and long edits need a model that handles them. Try your provider on a small task before a long session.</p>
+  </section>
+</GuideLayout>

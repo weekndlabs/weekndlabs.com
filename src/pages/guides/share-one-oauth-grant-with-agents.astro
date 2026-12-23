@@ -1,0 +1,100 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+const repo = 'https://github.com/fajarhide/selat';
+const site = 'https://selat.dev';
+
+const local = `npx @fajarhide/selat`;
+
+const github = `# .env: an OAuth app you create on GitHub
+GITHUB_CLIENT_ID=YOUR_CLIENT_ID
+GITHUB_CLIENT_SECRET=YOUR_CLIENT_SECRET
+# callback URL to register on GitHub:
+#   {PUBLIC_URL}/v1/connections/github/callback
+
+curl -s -X POST localhost:8080/v1/connections/github/authorize \\
+  -H "Authorization: Bearer $SELAT_TOKEN"
+# open the authorize_url it returns and approve`;
+
+const mcp = `claude mcp add --transport http apps http://localhost:8080/mcp \\
+  --header "Authorization: Bearer slt_live_..."`;
+
+const scope = `{"name":"drive reader","scope":{"providers":["gdrive"],"readOnly":true}}`;
+
+const faqs = [
+  {
+    q: 'Why not run one MCP server per service?',
+    a: 'Selat gives one endpoint, one token and one filterable catalog, instead of a separate process and auth setup for every service.',
+  },
+  {
+    q: 'Does connecting a new app change the token my agent holds?',
+    a: 'No. Connecting or disconnecting an upstream changes nothing the agent holds. Its bearer stays the same.',
+  },
+  {
+    q: 'What happens when the tool list gets large?',
+    a: 'A workspace serves at most 60 tools to a client and catalog_truncated says when the cap applies. The selat__search_tools tool finds the rest.',
+  },
+  {
+    q: 'Can an agent get less access than my whole account?',
+    a: 'Yes. A credential can be scoped to chosen providers and made read-only, and the agent never sees the tools outside that scope.',
+  },
+];
+---
+<GuideLayout
+  slug="share-one-oauth-grant-with-agents"
+  lead="Agents that need GitHub, Google or Discord usually end up holding a personal access token pasted into a prompt or a .env file. Selat holds the OAuth grant instead, refreshes it, and gives each agent one bearer that works over MCP and REST alike."
+  appliesTo="Selat v0.1.6, Apache 2.0"
+  shortAnswer="Run <code>npx @fajarhide/selat</code> locally, connect a provider once through its OAuth screen, then add Selat to your agent as an MCP server with the <code>slt_live_</code> credential it prints. The agent holds only that credential. Selat keeps the upstream tokens encrypted and refreshes them."
+  faqs={faqs}
+  about={{ name: 'Selat', url: repo }}
+  cta={{
+    title: 'Stop pasting tokens into prompts',
+    text: 'Self-host the Apache 2.0 repository, or use Selat Hosted.',
+    primary: { href: repo, label: 'Selat on GitHub' },
+    secondary: { href: site, label: 'Selat Hosted' },
+  }}
+>
+  <section>
+    <h2>Who holds what</h2>
+    <ul class="guide-list">
+      <li><strong>The agent</strong> holds one gateway credential starting with <code>slt_live_</code>. Selat stores only its SHA-256 hash and shows it once.</li>
+      <li><strong>Selat</strong> holds the upstream OAuth tokens, sealed with AES-256-GCM under your <code>VAULT_KEY</code>, and refreshes them when they expire.</li>
+      <li><strong>When a grant dies</strong>, calls return <code>reauth_required</code> with a <code>reauth_url</code>. A person reconnects once and nothing else changes.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Step 1: Run Selat</h2>
+    <pre class="guide-pre"><code>{local}</code></pre>
+    <p>With no <code>DATABASE_URL</code> it uses an embedded Postgres, keeps state in <code>~/.selat</code> and writes the credential to <code>~/.selat/credential</code>. A <code>fake</code> provider is on, so you can try a call before connecting anything real. For a server, the README covers Docker Compose and a VPS setup behind a reverse proxy.</p>
+  </section>
+
+  <section>
+    <h2>Step 2: Connect a provider once</h2>
+    <p>Self-hosted, you bring your own OAuth app. For GitHub:</p>
+    <pre class="guide-pre"><code>{github}</code></pre>
+    <p>The tools then appear as <code>github__list_issues</code> and so on. One Google grant covers Gmail, Calendar, Drive and Slides. Discord, Notion, Slack, X, Threads, Stripe and Facebook are listed too. On Selat Hosted you connect from the Connections page instead.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Add Selat to your agent</h2>
+    <p>For Claude Code:</p>
+    <pre class="guide-pre"><code>{mcp}</code></pre>
+    <p>Name the server something other than <code>selat</code>. Some clients prefix tool names with the server label, which turns the search tool into <code>selat__selat_search_tools</code>. Any client can also call the REST API with the same credential: <code>GET /v1/tools</code> and <code>POST /v1/tools/&#123;name&#125;/call</code>. MCP and REST see the same catalog and the same vault.</p>
+  </section>
+
+  <section>
+    <h2>Step 4: Give each agent only what it needs</h2>
+    <p>A credential can be limited to some providers and to read-only tools. Read-only refuses every tool marked as a write:</p>
+    <pre class="guide-pre"><code>{scope}</code></pre>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <div class="capability-item capability-item--note">
+      <strong>Early software</strong>
+      <p>No provider is marked generally available yet. GitHub, Gmail, Calendar, Drive, Discord and Facebook are beta, the rest experimental. A workspace serves at most 60 tools at once.</p>
+    </div>
+    <p>Selat Hosted is priced on tool calls, not seats. The free tier listed on selat.dev on 23 December 2026 is 5,000 calls a month, and calls stop at the cap until the next period.</p>
+  </section>
+</GuideLayout>

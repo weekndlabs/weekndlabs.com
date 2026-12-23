@@ -1,0 +1,106 @@
+---
+import GuideLayout from '../../layouts/GuideLayout.astro';
+
+const repo = 'https://github.com/fajarhide/contexere';
+const docs = 'https://omni.weekndlabs.com';
+
+const install = `# Homebrew (macOS and Linux)
+brew install fajarhide/tap/contexere
+
+# Or the install script (macOS, Linux, WSL)
+curl -fsSL omni.weekndlabs.com/install | bash
+
+# Then wire it into the agents you use
+contexere init          # pick your agents
+contexere init --plan   # preview what it will change first`;
+
+const check = `contexere doctor   # runs each agent's hooks with a canary credential
+contexere diff     # raw vs distilled output of the last command
+contexere stats    # what was saved, per agent`;
+
+const markers = `[CONTEXERE: 406 lines omitted, contexere retrieve <handle> for full output]
+[CONTEXERE: 40 lines already shown, contexere retrieve <handle>]`;
+
+const faqs = [
+  {
+    q: 'Does Contexere delete command output?',
+    a: 'No. What it removes stays on your machine, and contexere retrieve with the handle from the marker prints it back byte for byte.',
+  },
+  {
+    q: 'Will it break JSON or YAML my agent parses?',
+    a: 'No. JSON, YAML and CSV output is left byte for byte, so a later step that parses it gets exactly what the command printed.',
+  },
+  {
+    q: 'How much will it save?',
+    a: 'It depends on what your agent runs. Published runs range from 0.7% on one developer replayed history to 30.4% on a SWE-bench corpus, so run contexere stats for your own figure.',
+  },
+  {
+    q: 'Does it shorten the output of a failing command?',
+    a: 'No. A failing command is passed through as printed so the real error reaches the agent. On Claude Code that output is not rewritten at all.',
+  },
+];
+---
+<GuideLayout
+  slug="cut-agent-token-use"
+  lead="Coding agents read the same files again and again, and build or test runs fill the context with progress lines. Contexere sits in the agent's hooks and hands the model a short handle or the failures instead. This guide installs it, checks it is running, and measures what it saved on your own work."
+  appliesTo="Contexere v0.9.5, Apache 2.0"
+  shortAnswer="Run <code>brew install fajarhide/tap/contexere</code>, then <code>contexere init</code> and pick your agents. The hooks run on their own after that. Check with <code>contexere doctor</code>, then <code>contexere stats</code> after some work. Savings depend on what the agent runs, so measure yours instead of trusting a headline number."
+  faqs={faqs}
+  about={{ name: 'Contexere', url: repo }}
+  cta={{
+    title: 'Measure it on your own sessions',
+    text: 'Install, run contexere init, then contexere stats after an hour of normal work.',
+    primary: { href: repo, label: 'Contexere on GitHub' },
+    secondary: { href: docs, label: 'Read the docs' },
+  }}
+>
+  <section>
+    <h2>What Contexere changes in agent output</h2>
+    <p>It rewrites tool output before the model reads it, and leaves anything it cannot shorten safely alone:</p>
+    <ul class="guide-list">
+      <li><strong>A file the agent already read:</strong> the model gets one line with a handle instead of the whole file again.</li>
+      <li><strong>A noisy build or test run:</strong> the result and the failures stay, the progress noise goes.</li>
+      <li><strong>JSON, YAML or CSV:</strong> passed through byte for byte.</li>
+      <li><strong>Keys and passwords</strong> in output it rewrites are replaced with <code><span>[</span>REDACTED]</code>.</li>
+    </ul>
+    <p>The project states the cost as about 21 ms per command.</p>
+  </section>
+
+  <section>
+    <h2>Step 1: Install and connect your agents</h2>
+    <pre class="guide-pre"><code>{install}</code></pre>
+    <p>On Windows, PowerShell takes <code>irm omni.weekndlabs.com/install.ps1 | iex</code>. Inside Claude Code you can also run <code>/plugin marketplace add fajarhide/contexere</code> and then <code>/plugin install contexere@omni</code>. After <code>init</code> there is nothing to prefix: you run commands as usual.</p>
+    <div class="capability-item capability-item--note">
+      <strong>Codex asks first</strong>
+      <p>Codex runs only hooks it trusts. After <code>contexere init --codex</code>, start <code>codex</code> once and approve the hooks.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Step 2: Check that the hooks are live</h2>
+    <pre class="guide-pre"><code>{check}</code></pre>
+    <p>Have your agent read a long file, then run <code>contexere diff</code> and <code>contexere stats</code>. If stats shows rows and diff shows a difference, the hook is live. Figures are in bytes, not tokens, and a <code>terminal</code> row is output you read yourself, not the model.</p>
+  </section>
+
+  <section>
+    <h2>Step 3: Read the markers and get content back</h2>
+    <p>When Contexere shortens something, the agent sees a marker in place of the cut lines:</p>
+    <pre class="guide-pre"><code set:html={markers.replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('[', '<span>[</span>')} /></pre>
+    <p>The agent, or you, can run <code>contexere retrieve &lt;handle&gt;</code> to print the full output again. Archived content older than 30 days no longer resolves.</p>
+  </section>
+
+  <section>
+    <h2>Step 4: Measure your own savings</h2>
+    <p>The published benchmarks show why there is no single number. On version 0.8.2, one developer's replayed Claude Code history (9,478 traces) shrank by 0.7% from filters alone and 2.3% with the file ledger. A SWE-bench Verified corpus (286 calls) shrank by 25.2% and 30.4%. The benchmark page itself says the figure is a property of the week it replays, not a constant.</p>
+    <p>So run your normal work for a while and read <code>contexere stats</code>. File-heavy sessions gain the most. Sessions that mostly print short or structured output gain little.</p>
+  </section>
+
+  <section>
+    <h2>Where it stops</h2>
+    <p>Contexere fully rewrites output for Claude Code, Codex CLI, Gemini CLI, OpenClaw, Hermes, Pi and Aider (through <code>cmd | contexere</code>). Cursor and Windsurf get a handoff tool, and Cline, Roo, OpenCode, VS Code, Zed, Copilot and Antigravity get MCP tools only.</p>
+    <div class="capability-item capability-item--note">
+      <strong>Failing commands on Claude Code</strong>
+      <p>A command that exits nonzero is passed through as printed. On Claude Code that output cannot be rewritten, so a key printed by a failing command still reaches the model. The <a class="guide-link" href="/guides/prevent-agent-secret-leaks">secret-leak guide</a> covers how to audit for that.</p>
+    </div>
+  </section>
+</GuideLayout>
