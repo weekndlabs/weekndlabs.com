@@ -49,6 +49,7 @@ const agents = [
 ];
 
 const labIcons = {
+  'killslop-anything': '/assets/icons/ui-route.svg',
   'AI PR Describer': '/assets/icons/github-actions.svg',
   'Bubo': '/assets/icons/apple.svg',
   'ForgePod': '/assets/icons/ui-hammer.svg',
@@ -56,7 +57,7 @@ const labIcons = {
   'Fifin': '/assets/icons/claude.svg',
 };
 
-const labOrder = ['AI PR Describer', 'Bubo', 'ForgePod', 'Design System', 'Fifin'];
+const labOrder = ['killslop-anything', 'AI PR Describer', 'Bubo', 'ForgePod', 'Design System', 'Fifin'];
 const labTools = labOrder
   .map((name) => byName[name])
   .filter(Boolean)
@@ -743,6 +744,7 @@ const faqSchema = {
         <div class="footer-col">
           <h3>Lab</h3>
           <ul>
+            <li><a href={byName['killslop-anything'].href} target="_blank" rel="noopener noreferrer">killslop-anything</a></li>
             <li><a href={byName['AI PR Describer'].href} target="_blank" rel="noopener noreferrer">AI PR Describer</a></li>
             <li><a href={byName.Bubo.href} target="_blank" rel="noopener noreferrer">Bubo for Mac</a></li>
             <li><a href={byName.ForgePod.href} target="_blank" rel="noopener noreferrer">ForgePod</a></li>
