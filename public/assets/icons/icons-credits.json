@@ -185,5 +185,16 @@
     "url": "https://github.com/gilbarbara/logos",
     "trademark": true,
     "markUrl": "https://code.visualstudio.com/"
+  },
+  {
+    "file": "killslop.svg",
+    "icon": "local:killslop",
+    "name": "killslop-anything",
+    "kind": "colour",
+    "source": "fajarhide/killslop-anything assets/logo.svg",
+    "author": "fajarhide",
+    "licence": "MIT",
+    "url": "https://github.com/fajarhide/killslop-anything",
+    "trademark": false
   }
 ]
